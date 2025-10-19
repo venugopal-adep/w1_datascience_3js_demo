@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pandas Operations Explorer - Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E8F5FD 0%, #CFE4F9 100%);
+            color: #0A3D62;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 95%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 30px 60px;
+        }
+
+        @media (min-width: 1600px) {
+            .container {
+                max-width: 1800px;
+            }
+        }
+
+        @media (min-width: 1920px) {
+            .container {
+                max-width: 2200px;
+            }
+        }
+
+        .header {
+            text-align: center;
+            background: linear-gradient(120deg, #0A3D62 0%, #1B9CFC 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 16px;
+            margin-bottom: 28px;
+            box-shadow: 0 12px 32px rgba(27, 156, 252, 0.25);
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 1.08rem;
+            opacity: 0.92;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .nav-tab {
+            background: white;
+            border: 2px solid #1B9CFC;
+            color: #1B9CFC;
+            padding: 12px 26px;
+            cursor: pointer;
+            border-radius: 26px;
+            transition: all 0.25s ease;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .nav-tab:hover,
+        .nav-tab.active {
+            background: #1B9CFC;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(27, 156, 252, 0.28);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 38px 42px;
+            border-radius: 16px;
+            box-shadow: 0 16px 38px rgba(10, 61, 98, 0.12);
+            margin-bottom: 22px;
+            animation: fadeIn 0.45s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .tab-content {
+                padding: 24px 18px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 2.05rem;
+            color: #0A3D62;
+            margin-bottom: 18px;
+            border-bottom: 3px solid #82C4FA;
+            display: inline-block;
+            padding-bottom: 6px;
+        }
+
+        .intro {
+            font-size: 1.05rem;
+            color: #1F487E;
+            margin-bottom: 26px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 22px;
+        }
+
+        .interactive-card {
+            border: 1px solid rgba(10, 61, 98, 0.08);
+            border-radius: 14px;
+            padding: 20px 22px 24px;
+            background: linear-gradient(160deg, rgba(255,255,255,1) 0%, rgba(239,248,255,0.9) 100%);
+            box-shadow: inset 0 0 0 rgba(255,255,255,0);
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .interactive-card:hover {
+            box-shadow: 0 12px 30px rgba(13, 90, 160, 0.12);
+            transform: translateY(-4px);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #0A3D62;
+            margin-bottom: 14px;
+        }
+
+        .card-subtitle {
+            font-size: 0.96rem;
+            color: #1F487E;
+            margin-bottom: 18px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #0A3D62;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        select,
+        input[type="number"],
+        input[type="text"],
+        input[type="range"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgba(10, 61, 98, 0.2);
+            border-radius: 10px;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+            color: #0A3D62;
+            background: rgba(255,255,255,0.85);
+        }
+
+        input[type="checkbox"] {
+            margin-right: 6px;
+        }
+
+        button {
+            background: #1B9CFC;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s ease, transform 0.25s ease;
+            margin-top: 6px;
+        }
+
+        button:hover {
+            background: #0C6ABF;
+            transform: translateY(-2px);
+        }
+
+        .code-block {
+            background: #102A43;
+            color: #E0F0FF;
+            border-radius: 12px;
+            padding: 18px 20px;
+            font-family: "Fira Code", "Consolas", "Courier New", monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            margin-top: 14px;
+            position: relative;
+        }
+
+        .code-badge {
+            position: absolute;
+            top: -12px;
+            right: 16px;
+            background: #1B9CFC;
+            color: white;
+            border-radius: 10px;
+            padding: 3px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid rgba(10, 61, 98, 0.1);
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 0.93rem;
+        }
+
+        th {
+            background: rgba(27, 156, 252, 0.1);
+            color: #0A3D62;
+        }
+
+        .output {
+            margin-top: 14px;
+            background: rgba(129, 196, 250, 0.16);
+            border: 1px solid rgba(27, 156, 252, 0.25);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 0.95rem;
+            color: #0A3D62;
+            white-space: pre-wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(27, 156, 252, 0.12);
+            color: #0A3D62;
+            padding: 6px 11px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .flex-column {
+            flex: 1 1 320px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            margin-bottom: 14px;
+        }
+
+        .chart-wide {
+            grid-column: 1 / -1;
+        }
+
+        .chart-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .chart-controls .control {
+            flex: 1 1 180px;
+        }
+
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: #0A3D62;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            background: #1B9CFC;
+            box-shadow: inset 0 0 1px rgba(0,0,0,0.2);
+        }
+
+        canvas {
+            margin-top: 18px;
+            background: white;
+            border-radius: 14px;
+            border: 1px solid rgba(10, 61, 98, 0.12);
+        }
+
+        .quiz-question {
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(10, 61, 98, 0.12);
+        }
+
+        .quiz-question:last-child {
+            border-bottom: none;
+        }
+
+        .quiz-question p {
+            font-weight: 600;
+            color: #0A3D62;
+            margin-bottom: 10px;
+        }
+
+        .quiz-result {
+            margin-top: 18px;
+            font-weight: 700;
+        }
+
+        .callout {
+            margin-top: 18px;
+            padding: 16px 18px;
+            border-left: 4px solid #1B9CFC;
+            background: rgba(27, 156, 252, 0.12);
+            border-radius: 12px;
+            color: #0A3D62;
+        }
+
+        /* Time Series specific styles */
+        .ts-grid-3col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 1400px) {
+            .ts-grid-3col {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .ts-grid-3col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📚 Pandas Operations Explorer - Interactive Demo</h1>
+            <p>Explore core pandas workflows from DataFrame creation through advanced analytics with guided, interactive simulations.</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-target="overview">Overview</button>
+            <button class="nav-tab" data-target="creation">DataFrame Creation</button>
+            <button class="nav-tab" data-target="inspection">Inspect & Summaries</button>
+            <button class="nav-tab" data-target="selection">Selection & Filtering</button>
+            <button class="nav-tab" data-target="aggregation">Aggregation & GroupBy</button>
+            <button class="nav-tab" data-target="reshaping">Reshaping & Joins</button>
+            <button class="nav-tab" data-target="sorting">Sorting & Ranking</button>
+            <button class="nav-tab" data-target="strings">String Operations</button>
+            <button class="nav-tab" data-target="columns">Column Operations</button>
+            <button class="nav-tab" data-target="datatypes">Data Type Conversions</button>
+            <button class="nav-tab" data-target="duplicates">Duplicates & Missing</button>
+            <button class="nav-tab" data-target="conditional">Conditional & Apply</button>
+            <button class="nav-tab" data-target="timeseries">Time Series</button>
+            <button class="nav-tab" data-target="visuals">Visual Analytics</button>
+            <button class="nav-tab" data-target="quiz">Knowledge Quiz</button>
+        </nav>
+
+        <section id="overview" class="tab-content active">
+            <h2 class="section-title">🔍 Pandas Operations Overview</h2>
+            <p class="intro">Pandas combines the readability of spreadsheets with the power of Python. This interactive explorer emulates the DataFrame API, illustrating how pandas structures, cleans, summarizes, reshapes, merges, and analyzes tabular data.</p>
+            <div class="grid">
+                <div class="interactive-card">
+                    <h3 class="card-title">Why use pandas?</h3>
+                    <p class="card-subtitle">DataFrames give structure to your analytics with intuitive syntax.</p>
+                    <div>
+                        <span class="badge">🚀 Expressive API</span>
+                        <span class="badge">🧠 Opinionated defaults</span>
+                        <span class="badge">🔄 Interop with NumPy</span>
+                        <span class="badge">📈 Analysis ready</span>
+                    </div>
+                    <div class="callout">
+                        Vectorized operations, intelligent indexing, and built-in time-series features make pandas indispensable for data science.
+                    </div>
+                </div>
+                <div class="interactive-card">
+                    <h3 class="card-title">How to use this demo</h3>
+                    <p class="card-subtitle">Each section mirrors common pandas workflows with simulated outputs.</p>
+                    <ul style="margin-left: 18px; color:#1F487E; font-size:0.96rem; list-style: disc;">
+                        <li>Choose operations from dropdowns or toggles.</li>
+                        <li>Review the generated Python code snippet.</li>
+                        <li>Inspect simulated DataFrame outputs and insights.</li>
+                        <li>Apply the patterns to your own notebooks.</li>
+                    </ul>
+                </div>
+                <div class="interactive-card">
+                    <h3 class="card-title">Featured datasets</h3>
+                    <p class="card-subtitle">We model realistic business datasets to showcase pandas versatility.</p>
+                    <ul style="margin-left: 18px; color:#1F487E; font-size:0.96rem; list-style: disc;">
+                        <li>🚹 <strong>employee_df</strong>: HR analytics covering performance & compensation.</li>
+                        <li>🧾 <strong>sales_df</strong>: Quarterly sales metrics across global regions.</li>
+                        <li>🕒 <strong>subscribers_ts</strong>: Product signups ready for time-series analysis.</li>
+                        <li>❓ <strong>quality_df</strong>: Missing data cases for cleaning workflows.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="creation" class="tab-content">
+            <h2 class="section-title">🏗️ DataFrame Creation</h2>
+            <p class="intro">From dictionaries to CSV files, pandas makes DataFrame construction flexible. Compare common patterns and inspect the resulting structures.</p>
+            <div class="grid">
+                <div class="interactive-card" id="creation-card">
+                    <h3 class="card-title">Choose construction pattern</h3>
+                    <label for="creationPattern">Creation method</label>
+                    <select id="creationPattern">
+                        <option value="dict">Dictionary of lists</option>
+                        <option value="records">List of records</option>
+                        <option value="csv">CSV payload</option>
+                        <option value="excel">Excel sheet metadata</option>
+                    </select>
+                    <div id="creationCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="creationOutput" class="output"></div>
+                </div>
+                <div class="interactive-card">
+                    <h3 class="card-title">DataFrame basics</h3>
+                    <p class="card-subtitle">Key attributes after creation:</p>
+                    <div id="creationDetails" class="output"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="inspection" class="tab-content">
+            <h2 class="section-title">🧾 Inspect & Summarize</h2>
+            <p class="intro">Diagnostic methods like <code>info()</code>, <code>describe()</code>, and <code>value_counts()</code> provide rapid situational awareness.</p>
+            <div class="flex-row">
+                <div class="interactive-card flex-column">
+                    <h3 class="card-title">Quick lookups</h3>
+                    <label for="inspectAction">Inspection method</label>
+                    <select id="inspectAction">
+                        <option value="head">df.head(5)</option>
+                        <option value="tail">df.tail(5)</option>
+                        <option value="info">df.info()</option>
+                        <option value="describe">df.describe()</option>
+                        <option value="value_counts">df['Department'].value_counts()</option>
+                        <option value="corr">df[['Salary','PerformanceScore','Projects']].corr()</option>
+                    </select>
+                    <div id="inspectCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                </div>
+                <div class="interactive-card flex-column">
+                    <h3 class="card-title">Inspection output</h3>
+                    <div id="inspectTable" class="output" style="max-height: 350px; overflow-y: auto;"></div>
+                    <canvas id="inspectChart" width="500" height="250" style="margin-top: 16px; display: none;"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="selection" class="tab-content">
+            <h2 class="section-title">🎯 Selection & Filtering</h2>
+            <p class="intro">Blend <code>loc</code>, <code>iloc</code>, boolean masks, and query syntax to zero in on critical slices.</p>
+            <div class="flex-row">
+                <div class="interactive-card flex-column">
+                    <h3 class="card-title">Indexing style</h3>
+                    <label for="selectionMode">Select rows with</label>
+                    <select id="selectionMode">
+                        <option value="loc">loc (label-based)</option>
+                        <option value="iloc">iloc (position-based)</option>
+                        <option value="query">query()</option>
+                    </select>
+                    <div id="locControls">
+                        <label>Row labels (use commas)</label>
+                        <input type="text" id="locRows" placeholder="e.g. 101,104,108">
+                        <label>Columns</label>
+                        <div class="checkbox-group" id="columnCheckboxes"></div>
+                    </div>
+                    <div id="ilocControls" style="display:none;">
+                        <label for="ilocStart">Start row index</label>
+                        <input type="number" id="ilocStart" min="0" max="9" value="0">
+                        <label for="ilocStop">Stop row index (exclusive)</label>
+                        <input type="number" id="ilocStop" min="1" max="10" value="5">
+                        <label for="ilocColumns">Column indices (comma separated)</label>
+                        <input type="text" id="ilocColumns" placeholder="e.g. 0,2,4">
+                    </div>
+                    <div id="queryControls" style="display:none;">
+                        <label for="queryExpression">Query expression</label>
+                        <input type="text" id="queryExpression" placeholder="Salary > 100000 and Remote">
+                    </div>
+                    <button id="runSelection">Run selection</button>
+                    <div id="selectionCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                </div>
+                <div class="interactive-card flex-column">
+                    <h3 class="card-title">Result</h3>
+                    <div id="selectionSummary" style="background: rgba(27, 156, 252, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 12px; font-weight: 600; color: #0A3D62;"></div>
+                    <div id="selectionTable" class="output" style="max-height: 400px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="aggregation" class="tab-content">
+            <h2 class="section-title">📊 Aggregation & GroupBy</h2>
+            <p class="intro">Summaries transform raw records into insights. Mix aggregations, multiple metrics, and group hierarchies.</p>
+            <div class="grid">
+                <div class="interactive-card">
+                    <h3 class="card-title">Single column summary</h3>
+                    <label for="summaryColumn">Choose numeric column</label>
+                    <select id="summaryColumn"></select>
+                    <div id="summaryCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="summaryOutput" class="output"></div>
+                </div>
+                <div class="interactive-card">
+                    <h3 class="card-title">GroupBy explorer</h3>
+                    <label for="groupByColumn">Group column</label>
+                    <select id="groupByColumn">
+                        <option value="Department">Department</option>
+                        <option value="City">City</option>
+                        <option value="Remote">Remote</option>
+                    </select>
+                    <label for="groupMetric">Metric</label>
+                    <select id="groupMetric">
+                        <option value="Salary">Salary</option>
+                        <option value="PerformanceScore">PerformanceScore</option>
+                        <option value="Projects">Projects</option>
+                        <option value="HoursPerWeek">HoursPerWeek</option>
+                    </select>
+                    <label for="groupAgg">Aggregation</label>
+                    <select id="groupAgg">
+                        <option value="mean">mean</option>
+                        <option value="sum">sum</option>
+                        <option value="count">count</option>
+                        <option value="median">median</option>
+                    </select>
+                    <div id="groupCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="groupOutput" class="output" style="max-height: 200px; overflow-y: auto;"></div>
+                    <canvas id="groupByChart" width="400" height="250" style="margin-top: 16px;"></canvas>
+                </div>
+                <div class="interactive-card">
+                    <h3 class="card-title">Pivot table</h3>
+                    <label for="pivotIndex">Index</label>
+                    <select id="pivotIndex">
+                        <option value="Department">Department</option>
+                        <option value="City">City</option>
+                    </select>
+                    <label for="pivotColumns">Columns</label>
+                    <select id="pivotColumns">
+                        <option value="Remote">Remote</option>
+                        <option value="JobTitle">JobTitle</option>
+                    </select>
+                    <label for="pivotValues">Values</label>
+                    <select id="pivotValues">
+                        <option value="Salary">Salary</option>
+                        <option value="Projects">Projects</option>
+                    </select>
+                    <div id="pivotCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="pivotOutput" class="output"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="reshaping" class="tab-content">
+            <h2 class="section-title">🔄 Reshaping & Joins</h2>
+            <p class="intro">Combine, melt, stack, and adjust DataFrames to match downstream needs.</p>
+            <div class="grid">
+                <div class="interactive-card">
+                    <h3 class="card-title">Merging datasets</h3>
+                    <label for="mergeHow">Join type</label>
+                    <select id="mergeHow">
+                        <option value="inner">inner</option>
+                        <option value="left">left</option>
+                        <option value="outer">outer</option>
+                    </select>
+                    <div id="mergeCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="mergeOutput" class="output"></div>
+                </div>
+                <div class="interactive-card">
+                    <h3 class="card-title">Stack vs melt</h3>
+                    <label for="reshapeMode">Reshape operation</label>
+                    <select id="reshapeMode">
+                        <option value="melt">pd.melt</option>
+                        <option value="stack">stack()</option>
+                        <option value="wide_to_long">wide_to_long</option>
+                    </select>
+                    <div id="reshapeCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="reshapeOutput" class="output"></div>
+                </div>
+                <div class="interactive-card">
+                    <h3 class="card-title">Missing data handling</h3>
+                    <label for="missingMethod">Fill strategy</label>
+                    <select id="missingMethod">
+                        <option value="mean">Fill with mean</option>
+                        <option value="ffill">Forward fill</option>
+                        <option value="drop">Drop rows</option>
+                        <option value="custom">Custom mapping</option>
+                    </select>
+                    <div id="missingCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="missingOutput" class="output"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sorting" class="tab-content">
+            <h2 class="section-title">🔀 Sorting & Ranking</h2>
+            <p class="intro">Order DataFrames by column values or index labels to reveal patterns, identify extremes, and prepare for analysis.</p>
+            <div class="grid">
+                <div class="interactive-card">
+                    <h3 class="card-title">Sort by values</h3>
+                    <label for="sortColumn">Sort by column</label>
+                    <select id="sortColumn">
+                        <option value="Salary">Salary</option>
+                        <option value="PerformanceScore">Performance Score</option>
+                        <option value="HireDate">Hire Date</option>
+                        <option value="Projects">Projects</option>
+                        <option value="Department">Department (alphabetical)</option>
+                    </select>
+                    <label for="sortOrder">Order</label>
+                    <select id="sortOrder">
+                        <option value="ascending">Ascending (low to high)</option>
+                        <option value="descending">Descending (high to low)</option>
+                    </select>
+                    <div id="sortCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="sortOutput" class="output" style="max-height: 300px; overflow-y: auto;"></div>
+                </div>
+                
+                <div class="interactive-card">
+                    <h3 class="card-title">Multi-column sorting</h3>
+                    <p class="card-subtitle">Sort by multiple columns with different ordering for each.</p>
+                    <label for="sortPrimary">Primary sort</label>
+                    <select id="sortPrimary">
+                        <option value="Department">Department</option>
+                        <option value="City">City</option>
+                        <option value="Remote">Remote Status</option>
+                    </select>
+                    <label for="sortSecondary">Then by</label>
+                    <select id="sortSecondary">
+                        <option value="Salary">Salary</option>
+                        <option value="PerformanceScore">Performance Score</option>
+                        <option value="HireDate">Hire Date</option>
+                    </select>
+                    <div id="multiSortCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="multiSortOutput" class="output" style="max-height: 300px; overflow-y: auto;"></div>
+                </div>
+                
+                <div class="interactive-card">
+                    <h3 class="card-title">Ranking & Top N</h3>
+                    <p class="card-subtitle">Find top performers or create rank columns.</p>
+                    <label for="rankColumn">Rank by</label>
+                    <select id="rankColumn">
+                        <option value="Salary">Salary</option>
+                        <option value="PerformanceScore">Performance Score</option>
+                        <option value="Projects">Projects Completed</option>
+                    </select>
+                    <label for="topN">Show top</label>
+                    <input type="number" id="topN" min="3" max="10" value="5">
+                    <div id="rankCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="rankOutput" class="output" style="max-height: 300px; overflow-y: auto;"></div>
+                    <div class="callout">
+                        <strong>🏆 Pro Tip:</strong> Use <code>nlargest()</code> and <code>nsmallest()</code> for quick top/bottom queries without sorting the entire DataFrame.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="strings" class="tab-content">
+            <h2 class="section-title">📝 String Operations</h2>
+            <p class="intro">The <code>str</code> accessor provides vectorized string methods for cleaning, extracting, and transforming text data efficiently.</p>
+            <div class="grid">
+                <div class="interactive-card">
+                    <h3 class="card-title">Case & trimming</h3>
+                    <p class="card-subtitle">Change case, remove whitespace, and standardize text.</p>
+                    <label for="caseOperation">Operation</label>
+                    <select id="caseOperation">
+                        <option value="upper">Uppercase (.upper())</option>
+                        <option value="lower">Lowercase (.lower())</option>
+                        <option value="title">Title Case (.title())</option>
+                        <option value="strip">Strip whitespace (.strip())</option>
+                    </select>
+                    <div id="caseCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="caseOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+                
+                <div class="interactive-card">
+                    <h3 class="card-title">Pattern matching</h3>
+                    <p class="card-subtitle">Filter and extract using string patterns.</p>
+                    <label for="patternOperation">Operation</label>
+                    <select id="patternOperation">
+                        <option value="contains">Contains text (.contains())</option>
+                        <option value="startswith">Starts with (.startswith())</option>
+                        <option value="endswith">Ends with (.endswith())</option>
+                        <option value="extract">Extract pattern (.extract())</option>
+                    </select>
+                    <label for="patternText">Pattern/Text</label>
+                    <input type="text" id="patternText" value="Data" placeholder="Enter pattern">
+                    <div id="patternCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="patternOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+                
+                <div class="interactive-card">
+                    <h3 class="card-title">Split & combine</h3>
+                    <p class="card-subtitle">Break apart or join text columns.</p>
+                    <label for="splitOperation">Operation</label>
+                    <select id="splitOperation">
+                        <option value="split">Split by space (.split())</option>
+                        <option value="splitComma">Split by comma</option>
+                        <option value="slice">Slice substring (.slice())</option>
+                        <option value="replace">Replace text (.replace())</option>
+                    </select>
+                    <div id="splitCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="splitOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                    <div class="callout">
+                        <strong>💡 String Methods:</strong> The str accessor works element-wise, applying the operation to each value in the Series efficiently.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="columns" class="tab-content">
+            <h2 class="section-title">🔧 Column Operations</h2>
+            <p class="intro">Rename, drop, add, and transform columns to reshape your DataFrame structure efficiently.</p>
+            <div class="grid">
+                <div class="interactive-card">
+                    <h3 class="card-title">Rename columns</h3>
+                    <p class="card-subtitle">Change column names for clarity and consistency.</p>
+                    <label for="renameStyle">Rename style</label>
+                    <select id="renameStyle">
+                        <option value="single">Single column</option>
+                        <option value="multiple">Multiple columns</option>
+                        <option value="prefix">Add prefix</option>
+                        <option value="function">Apply function (snake_case)</option>
+                    </select>
+                    <div id="renameCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="renameOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+                
+                <div class="interactive-card">
+                    <h3 class="card-title">Add & compute columns</h3>
+                    <p class="card-subtitle">Create new columns based on existing data.</p>
+                    <label for="addOperation">Operation</label>
+                    <select id="addOperation">
+                        <option value="arithmetic">Arithmetic (Bonus calculation)</option>
+                        <option value="conditional">Conditional (Performance tier)</option>
+                        <option value="combine">Combine columns (Full info)</option>
+                        <option value="apply">Apply function (Square)</option>
+                    </select>
+                    <div id="addCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="addOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+                
+                <div class="interactive-card">
+                    <h3 class="card-title">Drop columns</h3>
+                    <p class="card-subtitle">Remove unnecessary columns to simplify DataFrame.</p>
+                    <label for="dropOperation">Drop method</label>
+                    <select id="dropOperation">
+                        <option value="single">Drop single column</option>
+                        <option value="multiple">Drop multiple columns</option>
+                        <option value="pattern">Drop by pattern</option>
+                        <option value="select">Select specific columns</option>
+                    </select>
+                    <div id="dropCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="dropOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                    <div class="callout">
+                        <strong>⚠️ Important:</strong> Use <code>inplace=True</code> to modify the original DataFrame, or assign to a new variable to preserve the original.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="datatypes" class="tab-content">
+            <h2 class="section-title">🔄 Data Type Conversions</h2>
+            <p class="intro">Proper data types are crucial for analysis. Convert string columns to numeric, parse dates, optimize memory with categoricals, and handle type errors gracefully.</p>
+            
+            <div class="card-grid">
+                <div class="interactive-card">
+                    <h3 class="card-title">Type conversion</h3>
+                    <p class="card-subtitle">Convert columns to different data types with <code>astype()</code>.</p>
+                    <label for="asTypeColumn">Select column to convert</label>
+                    <select id="asTypeColumn">
+                        <option value="Projects">Projects (int → str)</option>
+                        <option value="PerformanceScore">Performance Score (float → int)</option>
+                        <option value="BonusEligible">Bonus Eligible (str → bool)</option>
+                        <option value="Salary">Salary (int → float)</option>
+                    </select>
+                    <label for="asTypeTarget">Target type</label>
+                    <select id="asTypeTarget">
+                        <option value="str">String (str)</option>
+                        <option value="int">Integer (int)</option>
+                        <option value="float">Float (float)</option>
+                        <option value="bool">Boolean (bool)</option>
+                    </select>
+                    <button id="asTypeButton">Convert Type</button>
+                    <div id="asTypeCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="asTypeOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+
+                <div class="interactive-card">
+                    <h3 class="card-title">Date parsing</h3>
+                    <p class="card-subtitle">Parse string dates with <code>to_datetime()</code>.</p>
+                    <label for="dateParsing">Parsing strategy</label>
+                    <select id="dateParsing">
+                        <option value="auto">Auto-detect format</option>
+                        <option value="format">Specify format (%Y-%m-%d)</option>
+                        <option value="dayfirst">Day first (DD/MM/YYYY)</option>
+                        <option value="errors">Coerce errors to NaT</option>
+                    </select>
+                    <button id="dateParseButton">Parse Dates</button>
+                    <div id="dateParseCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="dateParseOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                    <div class="callout">
+                        <strong>Tip:</strong> Use <code>errors='coerce'</code> to convert invalid dates to NaT (Not a Time) instead of raising errors.
+                    </div>
+                </div>
+
+                <div class="interactive-card">
+                    <h3 class="card-title">Categorical optimization</h3>
+                    <p class="card-subtitle">Save memory by converting repetitive strings to <code>category</code> dtype.</p>
+                    <label for="categoricalColumn">Column to categorize</label>
+                    <select id="categoricalColumn">
+                        <option value="Department">Department</option>
+                        <option value="JobTitle">Job Title</option>
+                        <option value="City">City</option>
+                    </select>
+                    <button id="categoricalButton">Convert to Category</button>
+                    <div id="categoricalCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="categoricalOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                    <div class="callout">
+                        <strong>Memory Savings:</strong> Categorical dtype can reduce memory usage by 50-90% for columns with many repeated values.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="duplicates" class="tab-content">
+            <h2 class="section-title">🔍 Duplicates & Missing Data</h2>
+            <p class="intro">Identify and handle duplicate records and missing values. Clean your data by removing duplicates, finding unique values, and dealing with NaN values effectively.</p>
+            
+            <div class="card-grid">
+                <div class="interactive-card">
+                    <h3 class="card-title">Find duplicates</h3>
+                    <p class="card-subtitle">Identify duplicate rows with <code>duplicated()</code>.</p>
+                    <label for="dupSubset">Check duplicates in</label>
+                    <select id="dupSubset">
+                        <option value="all">All columns</option>
+                        <option value="department">Department only</option>
+                        <option value="city">City only</option>
+                        <option value="dept_city">Department + City</option>
+                    </select>
+                    <label for="dupKeep">Keep which duplicate?</label>
+                    <select id="dupKeep">
+                        <option value="first">First occurrence</option>
+                        <option value="last">Last occurrence</option>
+                        <option value="false">Mark all as duplicates</option>
+                    </select>
+                    <button id="dupFindButton">Find Duplicates</button>
+                    <div id="dupFindCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="dupFindOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+
+                <div class="interactive-card">
+                    <h3 class="card-title">Remove duplicates</h3>
+                    <p class="card-subtitle">Drop duplicate rows with <code>drop_duplicates()</code>.</p>
+                    <label for="dropDupSubset">Remove based on</label>
+                    <select id="dropDupSubset">
+                        <option value="all">All columns</option>
+                        <option value="name">Name only</option>
+                        <option value="department">Department only</option>
+                        <option value="dept_jobtitle">Department + Job Title</option>
+                    </select>
+                    <label for="dropDupKeep">Keep</label>
+                    <select id="dropDupKeep">
+                        <option value="first">First</option>
+                        <option value="last">Last</option>
+                    </select>
+                    <button id="dropDupButton">Remove Duplicates</button>
+                    <div id="dropDupCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="dropDupOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                    <div class="callout">
+                        <strong>Result:</strong> Original rows: 10 → Unique rows: <span id="uniqueCount">10</span>
+                    </div>
+                </div>
+
+                <div class="interactive-card">
+                    <h3 class="card-title">Unique values</h3>
+                    <p class="card-subtitle">Count and list unique values with <code>unique()</code> and <code>nunique()</code>.</p>
+                    <label for="uniqueColumn">Select column</label>
+                    <select id="uniqueColumn">
+                        <option value="Department">Department</option>
+                        <option value="JobTitle">Job Title</option>
+                        <option value="City">City</option>
+                        <option value="PerformanceScore">Performance Score</option>
+                    </select>
+                    <button id="uniqueButton">Get Unique Values</button>
+                    <div id="uniqueCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="uniqueOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="conditional" class="tab-content">
+            <h2 class="section-title">⚡ Conditional Operations & Apply</h2>
+            <p class="intro">Apply conditional logic and custom functions to transform data. Use <code>where()</code>, <code>mask()</code>, <code>apply()</code>, and <code>applymap()</code> for complex transformations.</p>
+            
+            <div class="card-grid">
+                <div class="interactive-card">
+                    <h3 class="card-title">Conditional replacement</h3>
+                    <p class="card-subtitle">Replace values based on conditions with <code>where()</code> and <code>mask()</code>.</p>
+                    <label for="condOp">Operation</label>
+                    <select id="condOp">
+                        <option value="where">where() - Keep if True</option>
+                        <option value="mask">mask() - Replace if True</option>
+                        <option value="clip">clip() - Limit range</option>
+                        <option value="replace">replace() - Map values</option>
+                    </select>
+                    <button id="condButton">Apply Condition</button>
+                    <div id="condCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="condOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                    <div class="callout">
+                        <strong>Tip:</strong> <code>where()</code> keeps values where condition is True. <code>mask()</code> replaces where True.
+                    </div>
+                </div>
+
+                <div class="interactive-card">
+                    <h3 class="card-title">Row-wise apply</h3>
+                    <p class="card-subtitle">Apply functions across rows or columns with <code>apply()</code>.</p>
+                    <label for="applyFunc">Function to apply</label>
+                    <select id="applyFunc">
+                        <option value="total_comp">Calculate total compensation</option>
+                        <option value="grade">Assign performance grade</option>
+                        <option value="experience">Estimate years of experience</option>
+                        <option value="summary">Generate employee summary</option>
+                    </select>
+                    <button id="applyButton">Apply Function</button>
+                    <div id="applyCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="applyOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+
+                <div class="interactive-card">
+                    <h3 class="card-title">Element-wise operations</h3>
+                    <p class="card-subtitle">Transform entire DataFrames element by element.</p>
+                    <label for="elemOp">Operation</label>
+                    <select id="elemOp">
+                        <option value="applymap">applymap() - All elements</option>
+                        <option value="round">Round numeric columns</option>
+                        <option value="format">Format salary display</option>
+                        <option value="normalize">Normalize scores (0-1)</option>
+                    </select>
+                    <button id="elemButton">Apply Operation</button>
+                    <div id="elemCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="elemOutput" class="output" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="timeseries" class="tab-content">
+            <h2 class="section-title">🕒 Time Series Workflows</h2>
+            <p class="intro">Date-aware indexes, resampling, rolling windows, and period conversions make pandas a versatile time-series toolkit. Explore how to aggregate temporal data at different frequencies and apply moving window calculations.</p>
+            
+            <!-- Top Row: Three operation cards side by side -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-bottom: 22px;">
+                <div class="interactive-card">
+                    <h3 class="card-title">Resampling cadence</h3>
+                    <p class="card-subtitle">Aggregate time series data to different frequencies (daily → weekly/monthly/quarterly/yearly).</p>
+                    <label for="resampleFreq">Frequency</label>
+                    <select id="resampleFreq">
+                        <option value="M">Monthly (M)</option>
+                        <option value="Q">Quarterly (Q)</option>
+                        <option value="W">Weekly (W)</option>
+                        <option value="A">Annual (A)</option>
+                    </select>
+                    <label for="resampleAgg">Aggregation</label>
+                    <select id="resampleAgg">
+                        <option value="sum">Sum</option>
+                        <option value="mean">Mean</option>
+                        <option value="median">Median</option>
+                        <option value="max">Max</option>
+                        <option value="min">Min</option>
+                        <option value="count">Count</option>
+                    </select>
+                    <button id="resampleButton">Apply Resampling</button>
+                    <div id="resampleCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="resampleOutput" class="output" style="max-height: 300px; overflow-y: auto;"></div>
+                </div>
+                
+                <div class="interactive-card">
+                    <h3 class="card-title">Rolling analytics</h3>
+                    <p class="card-subtitle">Calculate moving window statistics to smooth trends and identify patterns.</p>
+                    <label for="rollingWindow">Window size (periods): <span id="rollingWindowValue">3</span></label>
+                    <input type="range" id="rollingWindow" min="2" max="6" value="3">
+                    <label for="rollingField">Metric</label>
+                    <select id="rollingField">
+                        <option value="Signups">Signups</option>
+                        <option value="Activations">Activations</option>
+                    </select>
+                    <label for="rollingMetric">Statistic</label>
+                    <select id="rollingMetric">
+                        <option value="mean">mean</option>
+                        <option value="sum">sum</option>
+                        <option value="median">median</option>
+                        <option value="std">std (standard deviation)</option>
+                    </select>
+                    <button id="rollingButton">Calculate Rolling</button>
+                    <div id="rollingCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="rollingOutput" class="output" style="max-height: 300px; overflow-y: auto;"></div>
+                </div>
+                
+                <div class="interactive-card">
+                    <h3 class="card-title">Period alignment</h3>
+                    <p class="card-subtitle">Convert timestamps to period representations for fiscal year alignment or reporting cycles.</p>
+                    <label for="periodType">Convert to</label>
+                    <select id="periodType">
+                        <option value="quarter">Quarterly periods (Q1, Q2, etc.)</option>
+                        <option value="year">Annual periods (fiscal year)</option>
+                        <option value="month">Monthly period (month start)</option>
+                    </select>
+                    <button id="periodButton">Convert Periods</button>
+                    <div id="periodCode" class="code-block">
+                        <span class="code-badge">python</span>
+                    </div>
+                    <div id="periodOutput" class="output" style="max-height: 300px; overflow-y: auto;"></div>
+                    <div class="callout">
+                        <strong>💡 Use Case:</strong> Period alignment is useful for fiscal year reporting, quarter-end analysis, or aligning data from different sources with varying time representations.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bottom Row: Full-width chart -->
+            <div class="interactive-card">
+                <h3 class="card-title">Trend visualization</h3>
+                <p class="card-subtitle">Visualize time series data with optional overlays for trend analysis.</p>
+                <div class="chart-controls">
+                    <div class="control">
+                        <label for="tsMetric">Metric</label>
+                        <select id="tsMetric">
+                            <option value="Signups">Signups</option>
+                            <option value="Activations">Activations</option>
+                        </select>
+                    </div>
+                    <div class="control">
+                        <label for="tsOverlay">Overlay</label>
+                        <select id="tsOverlay">
+                            <option value="none">None</option>
+                            <option value="rolling">Rolling window</option>
+                            <option value="cumulative">Cumulative total</option>
+                        </select>
+                    </div>
+                    <div class="control">
+                        <label for="tsSmoothing">Smoothing factor: <span id="tsSmoothingValue">3</span></label>
+                        <input type="range" id="tsSmoothing" min="2" max="5" value="3">
+                    </div>
+                </div>
+                <div id="timeSeriesLegend" class="chart-legend"></div>
+                <canvas id="timeSeriesChart" width="1400" height="380"></canvas>
+                <div id="tsInsight" class="output"></div>
+                <div class="callout">
+                    <strong>📊 Insight:</strong> Rolling windows smooth out short-term fluctuations to reveal underlying trends. Cumulative totals show overall growth over time.
+                </div>
+            </div>
+        </section>
+
+        <section id="visuals" class="tab-content">
+            <h2 class="section-title">📈 Visual Analytics</h2>
+            <p class="intro">Pandas integrates seamlessly with Matplotlib and Seaborn for powerful visualizations. Transform tabular data into actionable insights through charts that reveal patterns, distributions, and relationships.</p>
+            <div class="grid" style="grid-template-columns: 400px 1fr; gap: 24px;">
+                <!-- Left Column: Controls -->
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="interactive-card">
+                        <h3 class="card-title">Chart configuration</h3>
+                        <p class="card-subtitle">Configure your visualization parameters to explore data from different angles.</p>
+                        <label for="chartType">Chart type</label>
+                        <select id="chartType">
+                            <option value="bar">Bar chart</option>
+                            <option value="line">Line chart</option>
+                            <option value="scatter">Scatter plot</option>
+                        </select>
+                        <label for="chartGrouping">Group by</label>
+                        <select id="chartGrouping">
+                            <option value="Department">Department</option>
+                            <option value="City">City</option>
+                            <option value="Remote">Remote (Yes/No)</option>
+                            <option value="JobTitle">Job Title</option>
+                        </select>
+                        <label for="chartMetric">Primary metric</label>
+                        <select id="chartMetric">
+                            <option value="Salary">Salary</option>
+                            <option value="Projects">Projects</option>
+                            <option value="PerformanceScore">PerformanceScore</option>
+                            <option value="HoursPerWeek">HoursPerWeek</option>
+                        </select>
+                        <label for="chartAgg">Aggregation</label>
+                        <select id="chartAgg">
+                            <option value="mean">mean (average)</option>
+                            <option value="sum">sum (total)</option>
+                            <option value="median">median</option>
+                            <option value="count">count</option>
+                        </select>
+                        <label for="chartSort">Sort by</label>
+                        <select id="chartSort">
+                            <option value="none">Original order</option>
+                            <option value="descending">Descending (high to low)</option>
+                            <option value="ascending">Ascending (low to high)</option>
+                        </select>
+                        <div style="margin-top:16px;">
+                            <label><input type="checkbox" id="chartShowValues">Show values on chart</label>
+                            <label><input type="checkbox" id="chartShowGrid" checked>Show grid lines</label>
+                        </div>
+                        <button id="updateChartButton">Update Chart</button>
+                        <div id="chartCode" class="code-block">
+                            <span class="code-badge">python</span>
+                        </div>
+                    </div>
+                    
+                    <div class="interactive-card">
+                        <h3 class="card-title">Distribution analysis</h3>
+                        <p class="card-subtitle">Understand the distribution of values across groups.</p>
+                        <label for="distMetric">Analyze distribution of</label>
+                        <select id="distMetric">
+                            <option value="Salary">Salary</option>
+                            <option value="PerformanceScore">Performance Score</option>
+                            <option value="Projects">Projects</option>
+                            <option value="HoursPerWeek">Hours Per Week</option>
+                        </select>
+                        <button id="showDistButton">Show Distribution</button>
+                        <canvas id="distributionChart" width="360" height="250" style="width: 100%; height: auto;"></canvas>
+                        <div id="distSummary" class="output" style="max-height: 200px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Visualizations -->
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="interactive-card">
+                        <h3 class="card-title">Rendered visualization</h3>
+                        <div id="chartLegend" class="chart-legend"></div>
+                        <canvas id="aggChart" width="1200" height="500"></canvas>
+                        <div id="chartInsight" class="output" style="max-height: 150px; overflow-y: auto;"></div>
+                    </div>
+                    
+                    <div class="interactive-card">
+                        <h3 class="card-title">Statistical summary</h3>
+                        <p class="card-subtitle">Key statistics for the selected metric grouped by category.</p>
+                        <div id="chartSummary" class="output" style="max-height: 300px; overflow-y: auto;"></div>
+                        <div class="callout">
+                            <strong>📊 Visualization Tip:</strong> Distributions help identify outliers, skewness, and clustering patterns. Use histograms to understand data spread and quartile analysis for strategic insights.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="quiz" class="tab-content">
+            <h2 class="section-title">🧠 Pandas Knowledge Quiz</h2>
+            <p class="intro">Test your understanding of pandas operations. Select the best answer for each question and check your score!</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
+                <!-- Question 1 -->
+                <div class="interactive-card">
+                    <h3 class="card-title" style="color: #0A3D62; margin-bottom: 15px;">Question 1: Merging DataFrames</h3>
+                    <p style="font-weight: 600; margin-bottom: 12px;">Which merge method preserves all keys from the left DataFrame?</p>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q1" value="inner" style="margin-right: 8px;">
+                            <code>how='inner'</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q1" value="left" style="margin-right: 8px;">
+                            <code>how='left'</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q1" value="outer" style="margin-right: 8px;">
+                            <code>how='outer'</code>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="interactive-card">
+                    <h3 class="card-title" style="color: #0A3D62; margin-bottom: 15px;">Question 2: Selection Methods</h3>
+                    <p style="font-weight: 600; margin-bottom: 12px;">What does <code>df.loc[:, 'Salary']</code> return?</p>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q2" value="salarySeries" style="margin-right: 8px;">
+                            A Series with the Salary column
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q2" value="salaryFrame" style="margin-right: 8px;">
+                            A DataFrame with Salary column
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q2" value="slice" style="margin-right: 8px;">
+                            Rows where label equals 'Salary'
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="interactive-card">
+                    <h3 class="card-title" style="color: #0A3D62; margin-bottom: 15px;">Question 3: Missing Data</h3>
+                    <p style="font-weight: 600; margin-bottom: 12px;">Which option fills missing numeric values with the column mean?</p>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q3" value="fillnaMean" style="margin-right: 8px;">
+                            <code>df.fillna(df.mean())</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q3" value="dropna" style="margin-right: 8px;">
+                            <code>df.dropna()</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q3" value="interpolate" style="margin-right: 8px;">
+                            <code>df.interpolate(method='linear')</code>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="interactive-card">
+                    <h3 class="card-title" style="color: #0A3D62; margin-bottom: 15px;">Question 4: Time Series</h3>
+                    <p style="font-weight: 600; margin-bottom: 12px;">To get monthly revenue totals grouped by region, which sequence works best?</p>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q4" value="groupbyFirst" style="margin-right: 8px;">
+                            <code>df.groupby('Region').resample('M').sum()</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q4" value="resampleFirst" style="margin-right: 8px;">
+                            <code>df.resample('M').sum().groupby('Region')</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q4" value="setIndex" style="margin-right: 8px;">
+                            <code>df.set_index('Date').groupby('Region').resample('M').sum()</code>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="interactive-card">
+                    <h3 class="card-title" style="color: #0A3D62; margin-bottom: 15px;">Question 5: String Operations</h3>
+                    <p style="font-weight: 600; margin-bottom: 12px;">Which method filters rows where 'Department' contains 'Data'?</p>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q5" value="contains" style="margin-right: 8px;">
+                            <code>df[df['Department'].str.contains('Data')]</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q5" value="find" style="margin-right: 8px;">
+                            <code>df[df['Department'].find('Data')]</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q5" value="match" style="margin-right: 8px;">
+                            <code>df[df['Department'] == 'Data']</code>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="interactive-card">
+                    <h3 class="card-title" style="color: #0A3D62; margin-bottom: 15px;">Question 6: Sorting</h3>
+                    <p style="font-weight: 600; margin-bottom: 12px;">To get the top 5 highest salaries, which is most efficient?</p>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q6" value="sorthead" style="margin-right: 8px;">
+                            <code>df.sort_values('Salary', ascending=False).head(5)</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q6" value="nlargest" style="margin-right: 8px;">
+                            <code>df.nlargest(5, 'Salary')</code>
+                        </label>
+                        <label style="padding: 10px; background: #f8f9fa; border-radius: 6px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                            <input type="radio" name="q6" value="rank" style="margin-right: 8px;">
+                            <code>df[df['Salary'].rank() <= 5]</code>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button and Results -->
+            <div class="interactive-card" style="text-align: center;">
+                <button id="gradeQuiz" style="background: linear-gradient(135deg, #1B9CFC 0%, #0A3D62 100%); color: white; border: none; padding: 15px 40px; font-size: 18px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; margin-bottom: 20px;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(27, 156, 252, 0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                    📊 Check My Answers
+                </button>
+                <div id="quizResult" style="font-size: 20px; font-weight: 600; padding: 20px; border-radius: 10px; min-height: 60px; display: flex; align-items: center; justify-content: center;"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="pandas_operations_interactive_demo.js"></script>
+</body>
+</html>

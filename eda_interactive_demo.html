@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDA Interactive Demo - Visual & Interactive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            animation: slideDown 0.6s ease;
+        }
+
+        header h1 {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.4em;
+            opacity: 0.95;
+        }
+
+        .steps-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+            animation: slideUp 0.8s ease;
+        }
+
+        .step-btn {
+            background: white;
+            border: none;
+            padding: 20px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .step-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .step-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .content-area {
+            background: white;
+            border-radius: 30px;
+            padding: 50px;
+            margin: 30px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .icon-card {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .icon-card:hover {
+            transform: translateY(-15px) rotate(2deg);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .icon-card .icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        .icon-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .big-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 25px 60px;
+            font-size: 1.4em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        .big-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .viz-container {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            min-height: 400px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.05);
+        }
+
+        .stat-number {
+            font-size: 3.5em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .stat-label {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .code-toggle {
+            background: #2d3748;
+            color: #68d391;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .code-toggle:hover {
+            background: #1a202c;
+            transform: translateX(5px);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .interactive-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .interactive-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .interactive-table th, .interactive-table td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        .interactive-table tbody tr {
+            border-bottom: 1px solid #ddd;
+            transition: all 0.3s;
+        }
+
+        .interactive-table tbody tr:hover {
+            background: #f5f5f5;
+            transform: scale(1.01);
+        }
+
+        .journey {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 50px 0;
+            flex-wrap: wrap;
+        }
+
+        .journey-item {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+
+        .journey-item:hover {
+            transform: translateY(-15px) rotate(-2deg);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+        }
+
+        .journey-item .emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .arrow {
+            font-size: 3em;
+            color: white;
+            margin: 0 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 Exploratory Data Analysis</h1>
+            <p>Interactive Learning Experience</p>
+        </header>
+
+        <div class="steps-nav">
+            <button class="step-btn active" onclick="showStep(1)">🏠 Home</button>
+            <button class="step-btn" onclick="showStep(2)">📋 Overview</button>
+            <button class="step-btn" onclick="showStep(3)">📊 Stats</button>
+            <button class="step-btn" onclick="showStep(4)">📈 Univariate</button>
+            <button class="step-btn" onclick="showStep(5)">🔗 Bivariate</button>
+            <button class="step-btn" onclick="showStep(6)">🌐 Multivariate</button>
+            <button class="step-btn" onclick="showStep(7)">✅ Clean</button>
+        </div>
+
+        <!-- Step 1: Home -->
+        <div id="step1" class="content-area">
+            <div style="text-align: center; margin-bottom: 50px;">
+                <h2 style="font-size: 2.5em; color: #667eea; margin-bottom: 20px;">Your Data Journey Starts Here</h2>
+                <p style="font-size: 1.3em; color: #666;">Click. Explore. Understand.</p>
+            </div>
+
+            <div class="grid-3">
+                <div class="icon-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="icon">🎯</div>
+                    <h3>Understand</h3>
+                    <p>Know your data structure</p>
+                </div>
+                <div class="icon-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="icon">🔍</div>
+                    <h3>Detect</h3>
+                    <p>Find anomalies fast</p>
+                </div>
+                <div class="icon-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="icon">📈</div>
+                    <h3>Discover</h3>
+                    <p>Uncover patterns</p>
+                </div>
+            </div>
+
+            <div class="journey">
+                <div class="journey-item">
+                    <div class="emoji">📁</div>
+                    <h4>Raw Data</h4>
+                </div>
+                <div class="arrow">→</div>
+                <div class="journey-item">
+                    <div class="emoji">🔍</div>
+                    <h4>Explore</h4>
+                </div>
+                <div class="arrow">→</div>
+                <div class="journey-item">
+                    <div class="emoji">🧹</div>
+                    <h4>Clean</h4>
+                </div>
+                <div class="arrow">→</div>
+                <div class="journey-item">
+                    <div class="emoji">🤖</div>
+                    <h4>Model</h4>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 60px;">
+                <button class="big-btn" onclick="showStep(2)">🚀 Begin Exploration</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Overview -->
+        <div id="step2" class="content-area hidden">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h2 style="font-size: 2.5em; color: #667eea;">📋 Dataset Overview</h2>
+                <p style="font-size: 1.2em; color: #666;">See your data at a glance</p>
+            </div>
+
+            <div style="text-align: center; margin: 40px 0;">
+                <button class="big-btn" onclick="generateOverview()">🎲 Generate Sample Data</button>
+            </div>
+
+            <div id="overviewStats" class="hidden">
+                <div class="grid-3">
+                    <div class="stat-card">
+                        <div class="stat-label">📏 Rows</div>
+                        <div class="stat-number" id="rowCount">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="stat-label">📊 Columns</div>
+                        <div class="stat-number" id="colCount">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <div class="stat-label">💾 Size</div>
+                        <div class="stat-number" id="dataSize">0 KB</div>
+                    </div>
+                </div>
+
+                <div id="dataPreview" class="viz-container"></div>
+            </div>
+
+            <div class="code-toggle" onclick="this.querySelector('.code-content').classList.toggle('hidden')">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>💻 Python Code</span>
+                    <span>▼</span>
+                </div>
+                <div class="code-content hidden" style="margin-top: 15px;">
+df.shape  # (rows, columns)<br>
+df.head()  # First 5 rows<br>
+df.info()  # Data types
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Summary Statistics -->
+        <div id="step3" class="content-area hidden">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h2 style="font-size: 2.5em; color: #667eea;">📊 Summary Statistics</h2>
+                <p style="font-size: 1.2em; color: #666;">Numbers tell stories</p>
+            </div>
+
+            <div style="text-align: center; margin: 40px 0;">
+                <button class="big-btn" onclick="generateStats()">📈 Calculate Statistics</button>
+            </div>
+
+            <div id="statsViz" class="viz-container"></div>
+
+            <div class="code-toggle" onclick="this.querySelector('.code-content').classList.toggle('hidden')">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>💻 Python Code</span>
+                    <span>▼</span>
+                </div>
+                <div class="code-content hidden" style="margin-top: 15px;">
+df.describe()  # All stats<br>
+df.mean()  # Averages<br>
+df.median()  # Medians
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Univariate -->
+        <div id="step4" class="content-area hidden">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h2 style="font-size: 2.5em; color: #667eea;">📈 Univariate Analysis</h2>
+                <p style="font-size: 1.2em; color: #666;">One variable at a time</p>
+            </div>
+
+            <div style="text-align: center; margin: 40px 0;">
+                <button class="big-btn" onclick="generateUnivariate()">🎨 Create Visualizations</button>
+            </div>
+
+            <div id="univariateViz" class="viz-container"></div>
+
+            <div class="code-toggle" onclick="this.querySelector('.code-content').classList.toggle('hidden')">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>💻 Python Code</span>
+                    <span>▼</span>
+                </div>
+                <div class="code-content hidden" style="margin-top: 15px;">
+plt.hist(df['age'], bins=30)<br>
+sns.boxplot(x=df['salary'])<br>
+df['age'].value_counts()
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Bivariate -->
+        <div id="step5" class="content-area hidden">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h2 style="font-size: 2.5em; color: #667eea;">🔗 Bivariate Analysis</h2>
+                <p style="font-size: 1.2em; color: #666;">Relationships matter</p>
+            </div>
+
+            <div style="text-align: center; margin: 40px 0;">
+                <button class="big-btn" onclick="generateBivariate()">🔗 Find Relationships</button>
+            </div>
+
+            <div id="bivariateViz" class="viz-container"></div>
+
+            <div class="code-toggle" onclick="this.querySelector('.code-content').classList.toggle('hidden')">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>💻 Python Code</span>
+                    <span>▼</span>
+                </div>
+                <div class="code-content hidden" style="margin-top: 15px;">
+plt.scatter(df['x'], df['y'])<br>
+df[['x', 'y']].corr()<br>
+sns.boxplot(data=df, x='category', y='value')
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6: Multivariate -->
+        <div id="step6" class="content-area hidden">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h2 style="font-size: 2.5em; color: #667eea;">🌐 Multivariate Analysis</h2>
+                <p style="font-size: 1.2em; color: #666;">See the big picture</p>
+            </div>
+
+            <div style="text-align: center; margin: 40px 0;">
+                <button class="big-btn" onclick="generateMultivariate()">🌡️ Correlation Heatmap</button>
+            </div>
+
+            <div id="multivariateViz" class="viz-container"></div>
+
+            <div class="code-toggle" onclick="this.querySelector('.code-content').classList.toggle('hidden')">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>💻 Python Code</span>
+                    <span>▼</span>
+                </div>
+                <div class="code-content hidden" style="margin-top: 15px;">
+corr = df.corr()<br>
+sns.heatmap(corr, annot=True, cmap='coolwarm')<br>
+sns.pairplot(df)
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 7: Clean -->
+        <div id="step7" class="content-area hidden">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h2 style="font-size: 2.5em; color: #667eea;">✅ Data Cleaning</h2>
+                <p style="font-size: 1.2em; color: #666;">Make it perfect</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="icon-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="icon">❌</div>
+                    <h3>Missing Values</h3>
+                    <p>Fill or drop intelligently</p>
+                </div>
+                <div class="icon-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="icon">📉</div>
+                    <h3>Outliers</h3>
+                    <p>Remove or cap extremes</p>
+                </div>
+                <div class="icon-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="icon">🔄</div>
+                    <h3>Duplicates</h3>
+                    <p>Keep only unique records</p>
+                </div>
+                <div class="icon-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <div class="icon">📏</div>
+                    <h3>Scaling</h3>
+                    <p>Normalize your features</p>
+                </div>
+            </div>
+
+            <div class="code-toggle" onclick="this.querySelector('.code-content').classList.toggle('hidden')">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>💻 Python Code</span>
+                    <span>▼</span>
+                </div>
+                <div class="code-content hidden" style="margin-top: 15px;">
+df.fillna(df.mean())  # Fill missing<br>
+df.drop_duplicates()  # Remove dupes<br>
+df[(df > Q1) & (df < Q3)]  # Remove outliers<br>
+StandardScaler().fit_transform(df)  # Scale
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 60px;">
+                <button class="big-btn" onclick="showStep(1)">🏠 Back to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Plotly.js with fallback -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js" charset="utf-8"></script>
+    
+    <script>
+        // Global flag to track Plotly loading
+        let plotlyReady = false;
+        let plotlyCheckCount = 0;
+        const maxPlotlyChecks = 100; // 10 seconds max wait
+        
+        // Wait for Plotly to load
+        function checkPlotly() {
+            plotlyCheckCount++;
+            if (typeof Plotly !== 'undefined') {
+                plotlyReady = true;
+                console.log('✅ Plotly loaded and ready!');
+            } else if (plotlyCheckCount < maxPlotlyChecks) {
+                console.log('⏳ Waiting for Plotly... (' + plotlyCheckCount + ')');
+                setTimeout(checkPlotly, 100);
+            } else {
+                console.error('❌ Plotly failed to load after 10 seconds');
+                alert('Error: Plotly library failed to load. Please check your internet connection and refresh the page.');
+            }
+        }
+        
+        // Start checking immediately
+        checkPlotly();
+        
+        // Helper: wait until an element has a non-zero size (visible) before calling cb
+        function waitForElementVisible(id, cb, interval = 100, timeout = 5000) {
+            const start = Date.now();
+            const tryNow = () => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const rect = el.getBoundingClientRect();
+                    if ((rect.width > 0 && rect.height > 0) || el.offsetParent !== null) {
+                        return cb();
+                    }
+                }
+                if (Date.now() - start > timeout) {
+                    console.warn('waitForElementVisible timeout for', id);
+                    return cb(); // fall back to calling cb anyway
+                }
+                setTimeout(tryNow, interval);
+            };
+            tryNow();
+        }
+        
+        // Generate sample data
+        function generateSampleData() {
+            const n = 100;
+            const data = [];
+            
+            for (let i = 0; i < n; i++) {
+                data.push({
+                    age: Math.floor(Math.random() * 50) + 20,
+                    salary: Math.floor(Math.random() * 80000) + 30000,
+                    experience: Math.floor(Math.random() * 25) + 1,
+                    satisfaction: (Math.random() * 4 + 1).toFixed(1),
+                    department: ['Engineering', 'Sales', 'Marketing', 'HR', 'Finance'][Math.floor(Math.random() * 5)],
+                    education: ['Bachelor', 'Master', 'PhD'][Math.floor(Math.random() * 3)]
+                });
+            }
+            
+            return data;
+        }
+
+        function showStep(stepNum) {
+            // Hide all steps
+            for (let i = 1; i <= 7; i++) {
+                document.getElementById('step' + i).classList.add('hidden');
+            }
+            
+            // Remove active from all buttons
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected step
+            document.getElementById('step' + stepNum).classList.remove('hidden');
+            
+            // Set button as active
+            document.querySelectorAll('.step-btn')[stepNum - 1].classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generateOverview() {
+            const data = generateSampleData();
+            document.getElementById('overviewStats').classList.remove('hidden');
+            document.getElementById('rowCount').textContent = data.length;
+            document.getElementById('colCount').textContent = 6;
+            document.getElementById('dataSize').textContent = ((data.length * 6 * 8) / 1024).toFixed(2) + ' KB';
+            
+            // Create table
+            const tableHTML = `
+                <h3 style="color: #667eea; margin-bottom: 20px;">📋 Data Preview (First 5 Rows)</h3>
+                <table class="interactive-table">
+                    <thead>
+                        <tr>
+                            <th>Age</th>
+                            <th>Salary</th>
+                            <th>Experience</th>
+                            <th>Department</th>
+                            <th>Education</th>
+                            <th>Satisfaction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.slice(0, 5).map(row => `
+                            <tr>
+                                <td>${row.age}</td>
+                                <td>$${row.salary.toLocaleString()}</td>
+                                <td>${row.experience} yrs</td>
+                                <td>${row.department}</td>
+                                <td>${row.education}</td>
+                                <td>${row.satisfaction}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            document.getElementById('dataPreview').innerHTML = tableHTML;
+        }
+
+        function generateStats() {
+            const data = generateSampleData();
+            const ages = data.map(d => d.age);
+            const salaries = data.map(d => d.salary);
+            
+            const ageStats = calculateStats(ages);
+            const salaryStats = calculateStats(salaries);
+            
+            const tableHTML = `
+                <h3 style="color: #667eea; margin-bottom: 20px;">📊 Descriptive Statistics</h3>
+                <table class="interactive-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Age</th>
+                            <th>Salary</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Mean</strong></td><td>${ageStats.mean.toFixed(2)}</td><td>$${salaryStats.mean.toLocaleString(undefined, {maximumFractionDigits: 2})}</td></tr>
+                        <tr><td><strong>Median</strong></td><td>${ageStats.median}</td><td>$${salaryStats.median.toLocaleString()}</td></tr>
+                        <tr><td><strong>Std Dev</strong></td><td>${ageStats.std.toFixed(2)}</td><td>$${salaryStats.std.toLocaleString(undefined, {maximumFractionDigits: 2})}</td></tr>
+                        <tr><td><strong>Min</strong></td><td>${ageStats.min}</td><td>$${salaryStats.min.toLocaleString()}</td></tr>
+                        <tr><td><strong>Max</strong></td><td>${ageStats.max}</td><td>$${salaryStats.max.toLocaleString()}</td></tr>
+                    </tbody>
+                </table>
+            `;
+            
+            document.getElementById('statsViz').innerHTML = tableHTML;
+        }
+
+        function generateUnivariate() {
+            const container = document.getElementById('univariateViz');
+            if (!container) {
+                console.error('Container not found');
+                return;
+            }
+            
+            // Check Plotly
+            if (typeof Plotly === 'undefined') {
+                container.innerHTML = '<p style="color:#667eea; font-size:1.2em; text-align:center; padding:40px;">⏳ Loading Plotly library... Please wait.</p>';
+                setTimeout(generateUnivariate, 200);
+                return;
+            }
+            
+            // Show loading
+            container.innerHTML = '<p style="color:#667eea; font-size:1.2em; text-align:center; padding:40px;">📊 Generating charts...</p>';
+            
+            // Generate data
+            const data = generateSampleData();
+            const ages = data.map(d => d.age);
+            const salaries = data.map(d => d.salary);
+            
+            // Create container divs
+            container.innerHTML = '<div id="histPlot" style="width:100%; height:400px; background:white;"></div><div id="boxPlot" style="width:100%; height:400px; background:white; margin-top:20px;"></div>';
+            
+            // Plot after short delay
+            setTimeout(() => {
+                // Histogram
+                Plotly.newPlot('histPlot', [{
+                    x: ages,
+                    type: 'histogram',
+                    nbinsx: 15,
+                    marker: { color: '#667eea' }
+                }], {
+                    title: '📊 Age Distribution',
+                    xaxis: { title: 'Age' },
+                    yaxis: { title: 'Count' }
+                }, {responsive: true});
+                
+                // Box plot
+                Plotly.newPlot('boxPlot', [{
+                    y: salaries,
+                    type: 'box',
+                    marker: { color: '#764ba2' }
+                }], {
+                    title: '📦 Salary Distribution',
+                    yaxis: { title: 'Salary ($)' }
+                }, {responsive: true});
+                
+                console.log('✅ Charts created successfully');
+            }, 300);
+        }
+
+        function generateBivariate() {
+            const container = document.getElementById('bivariateViz');
+            if (!container) {
+                console.error('Container not found');
+                return;
+            }
+            
+            // Check Plotly
+            if (typeof Plotly === 'undefined') {
+                container.innerHTML = '<p style="color:#667eea; font-size:1.2em; text-align:center; padding:40px;">⏳ Loading Plotly library... Please wait.</p>';
+                setTimeout(generateBivariate, 200);
+                return;
+            }
+            
+            // Show loading
+            container.innerHTML = '<p style="color:#667eea; font-size:1.2em; text-align:center; padding:40px;">📊 Generating scatter plot...</p>';
+            
+            // Generate data
+            const data = generateSampleData();
+            
+            // Create container div
+            container.innerHTML = '<div id="scatterPlot" style="width:100%; height:500px; background:white;"></div>';
+            
+            // Plot after short delay
+            setTimeout(() => {
+                Plotly.newPlot('scatterPlot', [{
+                    x: data.map(d => d.experience),
+                    y: data.map(d => d.salary),
+                    mode: 'markers',
+                    type: 'scatter',
+                    marker: {
+                        size: 10,
+                        color: data.map(d => d.age),
+                        colorscale: 'Viridis',
+                        showscale: true,
+                        colorbar: { title: 'Age' }
+                    }
+                }], {
+                    title: '🔗 Experience vs Salary (colored by Age)',
+                    xaxis: { title: 'Years of Experience' },
+                    yaxis: { title: 'Salary ($)' }
+                }, {responsive: true});
+                
+                console.log('✅ Scatter plot created successfully');
+            }, 300);
+        }
+
+        function generateMultivariate() {
+            const container = document.getElementById('multivariateViz');
+            if (!container) {
+                console.error('Container not found');
+                return;
+            }
+            
+            // Check Plotly
+            if (typeof Plotly === 'undefined') {
+                container.innerHTML = '<p style="color:#667eea; font-size:1.2em; text-align:center; padding:40px;">⏳ Loading Plotly library... Please wait.</p>';
+                setTimeout(generateMultivariate, 200);
+                return;
+            }
+            
+            // Show loading
+            container.innerHTML = '<p style="color:#667eea; font-size:1.2em; text-align:center; padding:40px;">📊 Generating heatmap...</p>';
+            
+            // Create container div
+            container.innerHTML = '<div id="heatmapPlot" style="width:100%; height:500px; background:white;"></div>';
+            
+            // Plot after short delay
+            setTimeout(() => {
+                const corrMatrix = [
+                    [1.0, 0.65, 0.85],
+                    [0.65, 1.0, 0.72],
+                    [0.85, 0.72, 1.0]
+                ];
+                
+                Plotly.newPlot('heatmapPlot', [{
+                    z: corrMatrix,
+                    x: ['Age', 'Salary', 'Experience'],
+                    y: ['Age', 'Salary', 'Experience'],
+                    type: 'heatmap',
+                    colorscale: 'RdBu',
+                    zmid: 0,
+                    text: corrMatrix.map(row => row.map(val => val.toFixed(2))),
+                    texttemplate: '%{text}',
+                    textfont: { size: 16, color: 'white' }
+                }], {
+                    title: '🌡️ Correlation Matrix'
+                }, {responsive: true});
+                
+                console.log('✅ Heatmap created successfully');
+            }, 300);
+        }
+
+        function calculateStats(arr) {
+            const sorted = [...arr].sort((a, b) => a - b);
+            const n = arr.length;
+            const mean = arr.reduce((a, b) => a + b, 0) / n;
+            
+            return {
+                count: n,
+                mean: mean,
+                std: Math.sqrt(arr.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / n),
+                min: Math.min(...arr),
+                median: sorted[Math.floor(n * 0.5)],
+                max: Math.max(...arr)
+            };
+        }
+    </script>
+</body>
+</html>

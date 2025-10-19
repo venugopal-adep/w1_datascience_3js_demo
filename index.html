@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Science Interactive Demos - Learn by Doing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 60px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.5em;
+            opacity: 0.95;
+            margin-bottom: 10px;
+        }
+
+        .header .author {
+            font-size: 1.1em;
+            opacity: 0.85;
+            font-style: italic;
+        }
+
+        .demos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .demo-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--card-color-1), var(--card-color-2));
+        }
+
+        .demo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .demo-card:nth-child(1) { --card-color-1: #667eea; --card-color-2: #764ba2; animation: fadeIn 0.5s ease-out 0.1s backwards; }
+        .demo-card:nth-child(2) { --card-color-1: #f093fb; --card-color-2: #f5576c; animation: fadeIn 0.5s ease-out 0.2s backwards; }
+        .demo-card:nth-child(3) { --card-color-1: #4facfe; --card-color-2: #00f2fe; animation: fadeIn 0.5s ease-out 0.3s backwards; }
+        .demo-card:nth-child(4) { --card-color-1: #43e97b; --card-color-2: #38f9d7; animation: fadeIn 0.5s ease-out 0.4s backwards; }
+        .demo-card:nth-child(5) { --card-color-1: #fa709a; --card-color-2: #fee140; animation: fadeIn 0.5s ease-out 0.5s backwards; }
+        .demo-card:nth-child(6) { --card-color-1: #30cfd0; --card-color-2: #330867; animation: fadeIn 0.5s ease-out 0.6s backwards; }
+        .demo-card:nth-child(7) { --card-color-1: #a8edea; --card-color-2: #fed6e3; animation: fadeIn 0.5s ease-out 0.7s backwards; }
+        .demo-card:nth-child(8) { --card-color-1: #ff9a56; --card-color-2: #ff6a88; animation: fadeIn 0.5s ease-out 0.8s backwards; }
+
+        .demo-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--card-color-1), var(--card-color-2));
+            color: white;
+            border-radius: 50%;
+            font-size: 1.5em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .demo-icon {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+        }
+
+        .demo-title {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .demo-description {
+            color: #666;
+            line-height: 1.6;
+            font-size: 1.05em;
+        }
+
+        .demo-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--card-color-1), var(--card-color-2));
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .footer h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .footer p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .tech-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5em;
+            }
+            .header .subtitle {
+                font-size: 1.2em;
+            }
+            .demos-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Data Science Interactive Demos</h1>
+            <div class="subtitle">Learn Python Data Science by Doing - No Installation Required!</div>
+            <div class="author">Created by Venugopal Adep</div>
+        </div>
+
+        <div class="demos-grid">
+            <!-- Demo 1: NumPy -->
+            <a href="numpy_operations_interactive_demo.html" class="demo-card">
+                <div class="demo-number">1</div>
+                <div class="demo-icon">🔢</div>
+                <div class="demo-title">NumPy Operations</div>
+                <div class="demo-description">
+                    Master array operations, broadcasting, and numerical computing with interactive examples.
+                </div>
+                <div class="demo-badge">Foundation</div>
+            </a>
+
+            <!-- Demo 2: Pandas -->
+            <a href="pandas_operations_interactive_demo.html" class="demo-card">
+                <div class="demo-number">2</div>
+                <div class="demo-icon">🐼</div>
+                <div class="demo-title">Pandas Operations</div>
+                <div class="demo-description">
+                    Learn data manipulation, filtering, grouping, and transformation with DataFrames.
+                </div>
+                <div class="demo-badge">Core Skills</div>
+            </a>
+
+            <!-- Demo 3: Matplotlib -->
+            <a href="matplotlib_interactive_demo.html" class="demo-card">
+                <div class="demo-number">3</div>
+                <div class="demo-icon">📊</div>
+                <div class="demo-title">Matplotlib Visualization</div>
+                <div class="demo-description">
+                    Create stunning static visualizations - line plots, scatter plots, bar charts, and more.
+                </div>
+                <div class="demo-badge">Visualization</div>
+            </a>
+
+            <!-- Demo 4: Seaborn -->
+            <a href="seaborn_visualization_interactive_demo.html" class="demo-card">
+                <div class="demo-number">4</div>
+                <div class="demo-icon">🎨</div>
+                <div class="demo-title">Seaborn Visualization</div>
+                <div class="demo-description">
+                    Build beautiful statistical visualizations with high-level plotting interfaces.
+                </div>
+                <div class="demo-badge">Advanced Viz</div>
+            </a>
+
+            <!-- Demo 5: Plotly -->
+            <a href="plotly_interactive_demo.html" class="demo-card">
+                <div class="demo-number">5</div>
+                <div class="demo-icon">📈</div>
+                <div class="demo-title">Plotly Interactive Charts</div>
+                <div class="demo-description">
+                    Create interactive, web-ready visualizations with hover effects and zoom capabilities.
+                </div>
+                <div class="demo-badge">Interactive</div>
+            </a>
+
+            <!-- Demo 6: Visualization Selector -->
+            <a href="visualization_selector.html" class="demo-card">
+                <div class="demo-number">6</div>
+                <div class="demo-icon">🎯</div>
+                <div class="demo-title">Visualization Selector</div>
+                <div class="demo-description">
+                    Choose the right chart type for your data - compare all visualization libraries.
+                </div>
+                <div class="demo-badge">Tool</div>
+            </a>
+
+            <!-- Demo 7: EDA -->
+            <a href="eda_interactive_demo.html" class="demo-card">
+                <div class="demo-number">7</div>
+                <div class="demo-icon">🔍</div>
+                <div class="demo-title">Exploratory Data Analysis</div>
+                <div class="demo-description">
+                    Discover patterns, detect anomalies, and understand your data through exploration.
+                </div>
+                <div class="demo-badge">Analysis</div>
+            </a>
+
+            <!-- Demo 8: Data Cleaning -->
+            <a href="data_cleaning_interactive_demo.html" class="demo-card">
+                <div class="demo-number">8</div>
+                <div class="demo-icon">✨</div>
+                <div class="demo-title">Data Cleaning</div>
+                <div class="demo-description">
+                    Handle missing values, outliers, duplicates, and prepare data for analysis.
+                </div>
+                <div class="demo-badge">Essential</div>
+            </a>
+        </div>
+
+        <div class="footer">
+            <h3>🚀 Start Your Data Science Journey</h3>
+            <p>
+                These interactive demos are designed for hands-on learning. Each demo runs entirely in your browser
+                with live code execution, instant feedback, and beautiful visualizations. Perfect for beginners
+                and experienced practitioners alike.
+            </p>
+            <div class="tech-stack">
+                <div class="tech-badge">🐍 Python</div>
+                <div class="tech-badge">📊 NumPy</div>
+                <div class="tech-badge">🐼 Pandas</div>
+                <div class="tech-badge">📈 Matplotlib</div>
+                <div class="tech-badge">🎨 Seaborn</div>
+                <div class="tech-badge">✨ Plotly</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

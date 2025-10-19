@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matplotlib Interactive Explorer - Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            color: #0D47A1;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 95%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 15px 25px;
+        }
+
+        @media (min-width: 1600px) {
+            .container {
+                max-width: 1800px;
+            }
+        }
+
+        @media (min-width: 1920px) {
+            .container {
+                max-width: 2200px;
+            }
+        }
+
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+            color: white;
+            padding: 35px 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(33, 150, 243, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.15em;
+            opacity: 0.9;
+        }
+
+        @media (min-width: 1600px) {
+            .header h1 {
+                font-size: 3.2em;
+            }
+            .header p {
+                font-size: 1.3em;
+            }
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .nav-tab {
+            background: white;
+            border: 2px solid #2196F3;
+            color: #2196F3;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: #2196F3;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 35px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .tab-content {
+                padding: 20px 15px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: #2196F3;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #90CAF9;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin: 20px 0;
+            padding: 20px;
+            background: #F8F9FA;
+            border-radius: 10px;
+            border-left: 5px solid #2196F3;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #1565C0;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2196F3;
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .result-box {
+            background: #E8F5E8;
+            border: 2px solid #4CAF50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .error-box {
+            background: #FFEBEE;
+            border: 2px solid #F44336;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #C62828;
+        }
+
+        .code-block {
+            background: #263238;
+            color: #FFFFFF;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            overflow-x: auto;
+            border-left: 5px solid #2196F3;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            font-family: inherit;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+
+        .explanation {
+            background: #FFF3E0;
+            border-left: 5px solid #FF9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 1600px) {
+            .grid {
+                grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+                gap: 30px;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #2196F3;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .chart-container {
+            position: relative;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .chart-container canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        canvas {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .overview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .overview-table th {
+            background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        .overview-table td {
+            padding: 15px;
+            border-bottom: 1px solid #E0E0E0;
+            background: white;
+        }
+
+        .overview-table tr:nth-child(even) td {
+            background: #F8F9FA;
+        }
+
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .color-picker-group input[type="color"] {
+            width: 60px;
+            height: 40px;
+            border: none;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-tab {
+                width: 100%;
+                max-width: 300px;
+                text-align: center;
+            }
+        }
+
+        @media (min-width: 1600px) {
+            .section-title {
+                font-size: 2.3em;
+            }
+            
+            .card h4 {
+                font-size: 1.3em;
+            }
+            
+            .input-group {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Matplotlib Interactive Explorer</h1>
+            <p><strong>Developed by: Venugopal Adep</strong></p>
+            <p>Master Data Visualization with Interactive Matplotlib Demonstrations</p>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showTab('overview')">🔍 Overview</div>
+            <div class="nav-tab" onclick="showTab('lineplot')">📈 Line Plots</div>
+            <div class="nav-tab" onclick="showTab('scatter')">🔵 Scatter Plots</div>
+            <div class="nav-tab" onclick="showTab('bar')">📊 Bar Charts</div>
+            <div class="nav-tab" onclick="showTab('histogram')">📉 Histograms</div>
+            <div class="nav-tab" onclick="showTab('pie')">🥧 Pie Charts</div>
+            <div class="nav-tab" onclick="showTab('boxplot')">📦 Box Plot</div>
+            <div class="nav-tab" onclick="showTab('heatmap')">🌡️ Heatmap</div>
+            <div class="nav-tab" onclick="showTab('stackedarea')">📊 Stacked Area</div>
+            <div class="nav-tab" onclick="showTab('polar')">� Polar</div>
+            <div class="nav-tab" onclick="showTab('contour')">�🎨 Contour</div>
+            <div class="nav-tab" onclick="showTab('violin')">🎻 Violin</div>
+            <div class="nav-tab" onclick="showTab('errorbar')">📉 Errorbar</div>
+            <div class="nav-tab" onclick="showTab('stem')">� Stem</div>
+            <div class="nav-tab" onclick="showTab('quiver')">🧭 Quiver</div>
+            <div class="nav-tab" onclick="showTab('hexbin')">� Hexbin</div>
+                        <div class="nav-tab" onclick="showTab('kde')">📊 KDE Plot</div>
+            <div class="nav-tab" onclick="showTab('pairplot')">🔲 Pairplot</div>
+                <div class="nav-tab" onclick="showTab('streamplot')">🌊 Streamplot</div>
+                <div class="nav-tab" onclick="showTab('radar')">🕸️ Radar Chart</div>
+                <div class="nav-tab" onclick="showTab('surface3d')">🏔️ 3D Surface</div>
+                <div class="nav-tab" onclick="showTab('ridge')">⛰️ Ridge Plot</div>
+                <div class="nav-tab" onclick="showTab('ecdf')">📈 ECDF Plot</div>
+            <div class="nav-tab" onclick="showTab('customization')">🎨 Customization</div>
+            <div class="nav-tab" onclick="showTab('subplots')">🔲 Subplots</div>
+            <div class="nav-tab" onclick="showTab('quiz')">🧠 Quiz</div>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <h2 class="section-title">🔍 Matplotlib Overview</h2>
+            <div class="explanation">
+                <strong>Welcome to the Matplotlib Interactive Explorer!</strong><br>
+                Matplotlib is Python's most popular data visualization library. This interactive demo will guide you through creating stunning visualizations, from basic plots to advanced multi-panel figures.
+            </div>
+
+            <table class="overview-table">
+                <thead>
+                    <tr>
+                        <th>Plot Type</th>
+                        <th>Function</th>
+                        <th>Best Used For</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Line Plot</td>
+                        <td><code>plt.plot()</code></td>
+                        <td>Trends over time, continuous data</td>
+                    </tr>
+                    <tr>
+                        <td>Scatter Plot</td>
+                        <td><code>plt.scatter()</code></td>
+                        <td>Relationships between variables, correlations</td>
+                    </tr>
+                    <tr>
+                        <td>Bar Chart</td>
+                        <td><code>plt.bar()</code></td>
+                        <td>Comparing categories, discrete data</td>
+                    </tr>
+                    <tr>
+                        <td>Histogram</td>
+                        <td><code>plt.hist()</code></td>
+                        <td>Distribution of numerical data</td>
+                    </tr>
+                    <tr>
+                        <td>Pie Chart</td>
+                        <td><code>plt.pie()</code></td>
+                        <td>Proportions and percentages</td>
+                    </tr>
+                    <tr>
+                        <td>Box Plot</td>
+                        <td><code>plt.boxplot()</code></td>
+                        <td>Statistical distributions, outliers</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>🎨 Why Matplotlib?</h3>
+                    <p>Matplotlib is the foundation of Python visualization. It provides complete control over every aspect of your plots, from colors to axis labels, making it perfect for publication-quality figures.</p>
+                </div>
+                <div class="card">
+                    <h3>🔧 Flexibility</h3>
+                    <p>From simple line plots to complex multi-panel figures with custom styling, Matplotlib handles it all. It's the Swiss Army knife of Python plotting.</p>
+                </div>
+                <div class="card">
+                    <h3>📚 Integration</h3>
+                    <p>Works seamlessly with NumPy, Pandas, and other scientific Python libraries. Most other visualization libraries are built on top of Matplotlib.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin: 20px 0;">
+                <h3>🎯 Quick Start Example</h3>
+                <div class="code-block"><pre>
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Create data
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+# Create plot
+plt.figure(figsize=(10, 6))
+plt.plot(x, y, 'b-', linewidth=2)
+plt.xlabel('X-axis')
+plt.ylabel('Y-axis')
+plt.title('Simple Sine Wave')
+plt.grid(True)
+plt.show()
+</pre>                </div>
+                <button class="btn" onclick="showQuickStartDemo()">Run Demo</button>
+                <div class="chart-container" id="quickStartChart" style="display:none;">
+                    <canvas id="quickStartCanvas" width="600" height="400"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Line Plot Tab -->
+        <div id="lineplot" class="tab-content">
+            <h2 class="section-title">📈 Line Plots</h2>
+            
+            <div class="explanation">
+                <strong>📈 Line Plots - The Foundation!</strong><br>
+                Line plots are perfect for showing trends, changes over time, and continuous data relationships. They're the most commonly used plot type in data science.
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>Basic Line Plot</h3>
+                    <div class="input-group">
+                        <label for="lineFunctionType">Select Function:</label>
+                        <select id="lineFunctionType">
+                            <option value="sin">Sine Wave</option>
+                            <option value="cos">Cosine Wave</option>
+                            <option value="linear">Linear</option>
+                            <option value="quadratic">Quadratic</option>
+                            <option value="exponential">Exponential</option>
+                        </select>
+                        
+                        <label for="lineColor">Line Color:</label>
+                        <select id="lineColor">
+                            <option value="blue">Blue</option>
+                            <option value="red">Red</option>
+                            <option value="green">Green</option>
+                            <option value="orange">Orange</option>
+                            <option value="purple">Purple</option>
+                        </select>
+                        
+                        <label for="lineStyle">Line Style:</label>
+                        <select id="lineStyle">
+                            <option value="solid">Solid (-)</option>
+                            <option value="dashed">Dashed (--)</option>
+                            <option value="dotted">Dotted (:)</option>
+                            <option value="dashdot">Dash-dot (-.)</option>
+                        </select>
+                        
+                        <label for="lineWidth">Line Width:</label>
+                        <input type="range" id="lineWidth" min="1" max="5" value="2">
+                        <span id="lineWidthValue">2</span>
+                        
+                        <button class="btn" onclick="createLinePlot()">Create Plot</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="lineCanvas" width="600" height="400"></canvas>
+                    </div>
+                    <div id="lineCode"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Multiple Lines</h3>
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="showSin" checked> Sine Wave
+                        </label>
+                        <label>
+                            <input type="checkbox" id="showCos" checked> Cosine Wave
+                        </label>
+                        <label>
+                            <input type="checkbox" id="showTan"> Tangent Wave (limited)
+                        </label>
+                        
+                        <label>
+                            <input type="checkbox" id="showGrid" checked> Show Grid
+                        </label>
+                        <label>
+                            <input type="checkbox" id="showLegend" checked> Show Legend
+                        </label>
+                        
+                        <button class="btn" onclick="createMultiLinePlot()">Create Multi-Line Plot</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="multiLineCanvas" width="600" height="400"></canvas>
+                    </div>
+                    <div id="multiLineCode"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📊 Custom Data Line Plot</h3>
+                <div class="input-group">
+                    <label for="customX">X values (comma-separated):</label>
+                    <input type="text" id="customX" placeholder="0,1,2,3,4,5" value="0,1,2,3,4,5">
+                    
+                    <label for="customY">Y values (comma-separated):</label>
+                    <input type="text" id="customY" placeholder="0,1,4,9,16,25" value="0,1,4,9,16,25">
+                    
+                    <label for="plotTitle">Plot Title:</label>
+                    <input type="text" id="plotTitle" placeholder="My Custom Plot" value="Custom Data Plot">
+                    
+                    <label for="xLabel">X-axis Label:</label>
+                    <input type="text" id="xLabel" placeholder="X-axis" value="X values">
+                    
+                    <label for="yLabel">Y-axis Label:</label>
+                    <input type="text" id="yLabel" placeholder="Y-axis" value="Y values">
+                    
+                    <button class="btn" onclick="createCustomLinePlot()">Plot Custom Data</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="customLineCanvas" width="700" height="450"></canvas>
+                </div>
+                <div id="customLineResult"></div>
+            </div>
+        </div>
+
+        <!-- Scatter Plot Tab -->
+        <div id="scatter" class="tab-content">
+            <h2 class="section-title">🔵 Scatter Plots</h2>
+            
+            <div class="explanation">
+                <strong>🔵 Scatter Plots - Reveal Relationships!</strong><br>
+                Scatter plots are excellent for visualizing relationships between two variables, identifying correlations, and spotting patterns or outliers in your data.
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>Basic Scatter Plot</h3>
+                    <div class="input-group">
+                        <label for="scatterPattern">Data Pattern:</label>
+                        <select id="scatterPattern">
+                            <option value="positive">Positive Correlation</option>
+                            <option value="negative">Negative Correlation</option>
+                            <option value="random">Random (No Correlation)</option>
+                            <option value="quadratic">Quadratic Relationship</option>
+                            <option value="clusters">Clusters</option>
+                        </select>
+                        
+                        <label for="scatterPoints">Number of Points:</label>
+                        <input type="range" id="scatterPoints" min="20" max="200" value="50">
+                        <span id="scatterPointsValue">50</span>
+                        
+                        <label for="scatterColor">Point Color:</label>
+                        <input type="color" id="scatterColor" value="#2196F3">
+                        
+                        <label for="scatterSize">Point Size:</label>
+                        <input type="range" id="scatterSize" min="20" max="200" value="50">
+                        <span id="scatterSizeValue">50</span>
+                        
+                        <button class="btn" onclick="createScatterPlot()">Create Scatter Plot</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="scatterCanvas" width="600" height="500"></canvas>
+                    </div>
+                    <div id="scatterCode"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Colored Scatter Plot</h3>
+                    <div class="input-group">
+                        <label for="coloredScatterPattern">Pattern:</label>
+                        <select id="coloredScatterPattern">
+                            <option value="gradient">Color Gradient</option>
+                            <option value="categories">Categories</option>
+                            <option value="size">Size Variation</option>
+                        </select>
+                        
+                        <label>
+                            <input type="checkbox" id="showColorbar" checked> Show Colorbar
+                        </label>
+                        
+                        <button class="btn" onclick="createColoredScatter()">Create Colored Scatter</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="coloredScatterCanvas" width="600" height="500"></canvas>
+                    </div>
+                    <div id="coloredScatterCode"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar Chart Tab -->
+        <div id="bar" class="tab-content">
+            <h2 class="section-title">📊 Bar Charts</h2>
+            
+            <div class="explanation">
+                <strong>📊 Bar Charts - Compare Categories!</strong><br>
+                Bar charts are ideal for comparing discrete categories, showing rankings, and visualizing categorical data distributions.
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>Vertical Bar Chart</h3>
+                    <div class="input-group">
+                        <label for="barCategories">Categories (comma-separated):</label>
+                        <input type="text" id="barCategories" placeholder="A,B,C,D,E" value="Product A,Product B,Product C,Product D,Product E">
+                        
+                        <label for="barValues">Values (comma-separated):</label>
+                        <input type="text" id="barValues" placeholder="23,45,56,78,32" value="23,45,56,78,32">
+                        
+                        <label for="barColor">Bar Color:</label>
+                        <input type="color" id="barColor" value="#2196F3">
+                        
+                        <label>
+                            <input type="checkbox" id="barShowValues" checked> Show Values on Bars
+                        </label>
+                        
+                        <button class="btn" onclick="createBarChart()">Create Bar Chart</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="barCanvas" width="700" height="450"></canvas>
+                    </div>
+                    <div id="barCode"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Horizontal Bar Chart</h3>
+                    <div class="input-group">
+                        <label for="hbarCategories">Categories (comma-separated):</label>
+                        <input type="text" id="hbarCategories" placeholder="Category 1,Category 2" value="Sales,Marketing,IT,HR,Finance">
+                        
+                        <label for="hbarValues">Values (comma-separated):</label>
+                        <input type="text" id="hbarValues" placeholder="100,200" value="85,92,78,65,88">
+                        
+                        <button class="btn" onclick="createHorizontalBarChart()">Create Horizontal Bar Chart</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="hbarCanvas" width="700" height="450"></canvas>
+                    </div>
+                    <div id="hbarCode"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Grouped Bar Chart</h3>
+                <div class="input-group">
+                    <label for="groupedCategories">Categories (comma-separated):</label>
+                    <input type="text" id="groupedCategories" value="Q1,Q2,Q3,Q4">
+                    
+                    <label for="groupedValues1">Group 1 Values:</label>
+                    <input type="text" id="groupedValues1" value="20,35,30,35">
+                    
+                    <label for="groupedValues2">Group 2 Values:</label>
+                    <input type="text" id="groupedValues2" value="25,32,34,20">
+                    
+                    <label for="group1Label">Group 1 Label:</label>
+                    <input type="text" id="group1Label" value="2023">
+                    
+                    <label for="group2Label">Group 2 Label:</label>
+                    <input type="text" id="group2Label" value="2024">
+                    
+                    <button class="btn" onclick="createGroupedBarChart()">Create Grouped Bar Chart</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="groupedBarCanvas" width="700" height="450"></canvas>
+                </div>
+                <div id="groupedBarCode"></div>
+            </div>
+        </div>
+
+        <!-- Histogram Tab -->
+        <div id="histogram" class="tab-content">
+            <h2 class="section-title">📉 Histograms</h2>
+            
+            <div class="explanation">
+                <strong>📉 Histograms - Understand Distributions!</strong><br>
+                Histograms show the distribution of numerical data by dividing it into bins and counting the frequency of values in each bin.
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>Basic Histogram</h3>
+                    <div class="input-group">
+                        <label for="histDistribution">Distribution Type:</label>
+                        <select id="histDistribution">
+                            <option value="normal">Normal Distribution</option>
+                            <option value="uniform">Uniform Distribution</option>
+                            <option value="exponential">Exponential Distribution</option>
+                            <option value="bimodal">Bimodal Distribution</option>
+                        </select>
+                        
+                        <label for="histSamples">Number of Samples:</label>
+                        <input type="range" id="histSamples" min="50" max="1000" value="200">
+                        <span id="histSamplesValue">200</span>
+                        
+                        <label for="histBins">Number of Bins:</label>
+                        <input type="range" id="histBins" min="5" max="50" value="20">
+                        <span id="histBinsValue">20</span>
+                        
+                        <label for="histColor">Histogram Color:</label>
+                        <input type="color" id="histColor" value="#2962FF">
+                        
+                        <button class="btn" onclick="createHistogram()">Create Histogram</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="histCanvas" width="700" height="450"></canvas>
+                    </div>
+                    <div id="histCode"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Custom Data Histogram</h3>
+                    <div class="input-group">
+                        <label for="customHistData">Data (comma-separated):</label>
+                        <textarea id="customHistData" rows="3" placeholder="1,2,3,4,5,6,7,8,9,10">65,72,68,70,75,73,68,71,69,74,67,72,70,73,68,71,69,75,72,70,68,73,71,69,74</textarea>
+                        
+                        <label for="customHistBins">Number of Bins:</label>
+                        <input type="number" id="customHistBins" value="10" min="3" max="30">
+                        
+                        <label>
+                            <input type="checkbox" id="showKDE"> Show Density Curve
+                        </label>
+                        
+                        <button class="btn" onclick="createCustomHistogram()">Create Custom Histogram</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="customHistCanvas" width="700" height="450"></canvas>
+                    </div>
+                    <div id="customHistResult"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pie Chart Tab -->
+        <div id="pie" class="tab-content">
+            <h2 class="section-title">🥧 Pie Charts</h2>
+            
+            <div class="explanation">
+                <strong>🥧 Pie Charts - Show Proportions!</strong><br>
+                Pie charts display data as slices of a circle, making it easy to see the relative proportions of different categories.
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>Basic Pie Chart</h3>
+                    <div class="input-group">
+                        <label for="pieLabels">Labels (comma-separated):</label>
+                        <input type="text" id="pieLabels" value="Category A,Category B,Category C,Category D">
+                        
+                        <label for="pieValues">Values (comma-separated):</label>
+                        <input type="text" id="pieValues" value="30,25,20,25">
+                        
+                        <label>
+                            <input type="checkbox" id="pieShowPercent" checked> Show Percentages
+                        </label>
+                        
+                        <label>
+                            <input type="checkbox" id="pieExplode"> Explode Largest Slice
+                        </label>
+                        
+                        <button class="btn" onclick="createPieChart()">Create Pie Chart</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="pieCanvas" width="600" height="600"></canvas>
+                    </div>
+                    <div id="pieCode"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Donut Chart</h3>
+                    <div class="input-group">
+                        <label for="donutLabels">Labels (comma-separated):</label>
+                        <input type="text" id="donutLabels" value="Mobile,Desktop,Tablet,Other">
+                        
+                        <label for="donutValues">Values (comma-separated):</label>
+                        <input type="text" id="donutValues" value="45,35,15,5">
+                        
+                        <label for="donutHoleSize">Hole Size:</label>
+                        <input type="range" id="donutHoleSize" min="0" max="80" value="50">
+                        <span id="donutHoleSizeValue">50%</span>
+                        
+                        <button class="btn" onclick="createDonutChart()">Create Donut Chart</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="donutCanvas" width="600" height="600"></canvas>
+                    </div>
+                    <div id="donutCode"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customization Tab -->
+        <div id="customization" class="tab-content">
+            <h2 class="section-title">🎨 Plot Customization</h2>
+            
+            <div class="explanation">
+                <strong>🎨 Customize Your Plots!</strong><br>
+                Learn how to customize colors, styles, labels, legends, and more to create professional-looking visualizations.
+            </div>
+
+            <div class="card">
+                <h3>🎨 Style Customization</h3>
+                <div class="input-group">
+                    <label for="customStyle">Plot Style:</label>
+                    <select id="customStyle">
+                        <option value="default">Default</option>
+                        <option value="ggplot">ggplot</option>
+                        <option value="seaborn">Seaborn</option>
+                        <option value="dark">Dark Background</option>
+                    </select>
+                    
+                    <label for="customTitle">Title:</label>
+                    <input type="text" id="customTitle" value="Customized Plot">
+                    
+                    <label for="customXLabel">X-axis Label:</label>
+                    <input type="text" id="customXLabel" value="X Axis">
+                    
+                    <label for="customYLabel">Y-axis Label:</label>
+                    <input type="text" id="customYLabel" value="Y Axis">
+                    
+                    <label for="customTitleSize">Title Font Size:</label>
+                    <input type="range" id="customTitleSize" min="12" max="28" value="18">
+                    <span id="customTitleSizeValue">18</span>
+                    
+                    <label for="customLineColor">Line Color:</label>
+                    <input type="color" id="customLineColor" value="#2196F3">
+                    
+                    <label>
+                        <input type="checkbox" id="customShowGrid" checked> Show Grid
+                    </label>
+                    
+                    <label>
+                        <input type="checkbox" id="customShowLegend" checked> Show Legend
+                    </label>
+                    
+                    <button class="btn" onclick="createCustomPlot()">Apply Customization</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="customCanvas" width="700" height="500"></canvas>
+                </div>
+                <div id="customCode"></div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>📏 Axis Customization</h3>
+                    <div class="input-group">
+                        <label for="axisXMin">X-axis Min:</label>
+                        <input type="number" id="axisXMin" value="0">
+                        
+                        <label for="axisXMax">X-axis Max:</label>
+                        <input type="number" id="axisXMax" value="10">
+                        
+                        <label for="axisYMin">Y-axis Min:</label>
+                        <input type="number" id="axisYMin" value="-2">
+                        
+                        <label for="axisYMax">Y-axis Max:</label>
+                        <input type="number" id="axisYMax" value="2">
+                        
+                        <label>
+                            <input type="checkbox" id="axisLogScale"> Logarithmic Y-axis
+                        </label>
+                        
+                        <button class="btn" onclick="createAxisCustomPlot()">Apply Axis Settings</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="axisCustomCanvas" width="600" height="400"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🎭 Marker Styles</h3>
+                    <div class="input-group">
+                        <label for="markerStyle">Marker Style:</label>
+                        <select id="markerStyle">
+                            <option value="circle">Circle (o)</option>
+                            <option value="square">Square (s)</option>
+                            <option value="triangle">Triangle (^)</option>
+                            <option value="star">Star (*)</option>
+                            <option value="plus">Plus (+)</option>
+                            <option value="cross">Cross (x)</option>
+                        </select>
+                        
+                        <label for="markerSize">Marker Size:</label>
+                        <input type="range" id="markerSize" min="3" max="15" value="8">
+                        <span id="markerSizeValue">8</span>
+                        
+                        <label for="markerColor">Marker Color:</label>
+                        <input type="color" id="markerColor" value="#F44336">
+                        
+                        <button class="btn" onclick="createMarkerPlot()">Show Markers</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="markerCanvas" width="600" height="400"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subplots Tab -->
+        <div id="subplots" class="tab-content">
+            <h2 class="section-title">🔲 Subplots</h2>
+            
+            <div class="explanation">
+                <strong>🔲 Multiple Plots in One Figure!</strong><br>
+                Subplots allow you to create multiple plots in a single figure, perfect for comparing different visualizations side-by-side.
+            </div>
+
+            <div class="card">
+                <h3>📊 2x2 Subplot Grid</h3>
+                <div class="input-group">
+                    <button class="btn" onclick="create2x2Subplots()">Generate 2x2 Subplots</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="subplots2x2Canvas" width="800" height="800"></canvas>
+                </div>
+                <div id="subplots2x2Code"></div>
+            </div>
+
+            <div class="card">
+                <h3>📈 Custom Subplot Layout</h3>
+                <div class="input-group">
+                    <label for="subplotRows">Number of Rows:</label>
+                    <select id="subplotRows">
+                        <option value="1">1</option>
+                        <option value="2" selected>2</option>
+                        <option value="3">3</option>
+                    </select>
+                    
+                    <label for="subplotCols">Number of Columns:</label>
+                    <select id="subplotCols">
+                        <option value="1">1</option>
+                        <option value="2" selected>2</option>
+                        <option value="3">3</option>
+                    </select>
+                    
+                    <button class="btn" onclick="createCustomSubplots()">Create Custom Layout</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="customSubplotsCanvas" width="800" height="600"></canvas>
+                </div>
+                <div id="customSubplotsCode"></div>
+            </div>
+
+            <div class="card">
+                <h3>📐 Shared Axes Subplots</h3>
+                <div class="input-group">
+                    <label for="shareAxes">Share Axes:</label>
+                    <select id="shareAxes">
+                        <option value="none">None</option>
+                        <option value="x">X-axis</option>
+                        <option value="y">Y-axis</option>
+                        <option value="both">Both</option>
+                    </select>
+                    
+                    <button class="btn" onclick="createSharedAxesSubplots()">Create with Shared Axes</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="sharedAxesCanvas" width="800" height="500"></canvas>
+                </div>
+                <div id="sharedAxesCode"></div>
+            </div>
+        </div>
+
+        <!-- Box Plot Tab -->
+        <div id="boxplot" class="tab-content">
+            <h2 class="section-title">� Box Plot</h2>
+            
+            <div class="explanation">
+                <strong>� Box Plots - Statistical Distributions!</strong><br>
+                Box plots (box-and-whisker plots) display the distribution of data based on five-number summary: minimum, first quartile, median, third quartile, and maximum. Perfect for identifying outliers and comparing distributions.
+            </div>
+
+            <div class="card">
+                <h3>📦 Box Plot Comparison</h3>
+                <div class="input-group">
+                    <label for="boxPlotGroups">Number of Groups:</label>
+                    <input type="number" id="boxPlotGroups" value="4" min="2" max="6">
+                    
+                    <button class="btn" onclick="createBoxPlot()">Create Box Plot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="boxPlotCanvas" width="700" height="500"></canvas>
+                </div>
+                <div id="boxPlotCode"></div>
+            </div>
+        </div>
+
+        <!-- Heatmap Tab -->
+        <div id="heatmap" class="tab-content">
+            <h2 class="section-title">🌡️ Heatmap</h2>
+            
+            <div class="explanation">
+                <strong>🌡️ Heatmaps - Visualize Matrix Data!</strong><br>
+                Heatmaps use color to represent data values in a matrix. They're excellent for showing correlations, patterns, and relationships in large datasets.
+            </div>
+
+            <div class="card">
+                <h3>🌡️ Heatmap Visualization</h3>
+                <div class="input-group">
+                    <label for="heatmapSize">Grid Size:</label>
+                    <select id="heatmapSize">
+                        <option value="5">5x5</option>
+                        <option value="8" selected>8x8</option>
+                        <option value="10">10x10</option>
+                    </select>
+                    
+                    <label for="heatmapColormap">Colormap:</label>
+                    <select id="heatmapColormap">
+                        <option value="blues">Blues</option>
+                        <option value="reds">Reds</option>
+                        <option value="greens">Greens</option>
+                        <option value="viridis">Viridis</option>
+                    </select>
+                    
+                    <button class="btn" onclick="createHeatmap()">Generate Heatmap</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="heatmapCanvas" width="600" height="600"></canvas>
+                </div>
+                <div id="heatmapCode"></div>
+            </div>
+        </div>
+
+        <!-- Stacked Area Tab -->
+        <div id="stackedarea" class="tab-content">
+            <h2 class="section-title">📊 Stacked Area Chart</h2>
+            
+            <div class="explanation">
+                <strong>📊 Stacked Area Charts - Show Cumulative Totals!</strong><br>
+                Stacked area charts show how different categories contribute to a total over time. Each area is stacked on top of the previous one.
+            </div>
+
+            <div class="card">
+                <h3>📊 Stacked Area Chart</h3>
+                <div class="input-group">
+                    <button class="btn" onclick="createStackedArea()">Create Stacked Area</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="stackedAreaCanvas" width="700" height="450"></canvas>
+                </div>
+                <div id="stackedAreaCode"></div>
+            </div>
+        </div>
+
+        <!-- Polar Plot Tab -->
+        <div id="polar" class="tab-content">
+            <h2 class="section-title">🎯 Polar Plot</h2>
+            
+            <div class="explanation">
+                <strong>🎯 Polar Plots - Circular Coordinates!</strong><br>
+                Polar plots use polar coordinates (radius and angle) instead of Cartesian coordinates. They're great for cyclic data, directional data, and circular patterns.
+            </div>
+
+            <div class="card">
+                <h3>🎯 Polar Plot</h3>
+                <div class="input-group">
+                    <label for="polarPoints">Number of Points:</label>
+                    <input type="range" id="polarPoints" min="3" max="12" value="8">
+                    <span id="polarPointsValue">8</span>
+                    
+                    <button class="btn" onclick="createPolarPlot()">Create Polar Plot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="polarCanvas" width="600" height="600"></canvas>
+                </div>
+                <div id="polarCode"></div>
+            </div>
+        </div>
+
+        <!-- Contour Plot Tab -->
+        <div id="contour" class="tab-content">
+            <h2 class="section-title">🎨 Contour Plot</h2>
+            
+            <div class="explanation">
+                <strong>🎨 Contour Plots - 3D Data in 2D!</strong><br>
+                Contour plots show 3D surfaces by drawing contour lines at different levels. They're used extensively in mapping, meteorology, and scientific visualization.
+            </div>
+
+            <div class="card">
+                <h3>🎨 Contour Plot</h3>
+                <div class="input-group">
+                    <label for="contourFunction">Function:</label>
+                    <select id="contourFunction">
+                        <option value="gaussian">Gaussian</option>
+                        <option value="saddle">Saddle Point</option>
+                        <option value="ripple">Ripple Effect</option>
+                    </select>
+                    
+                    <label for="contourLevels">Contour Levels:</label>
+                    <input type="range" id="contourLevels" min="5" max="20" value="10">
+                    <span id="contourLevelsValue">10</span>
+                    
+                    <button class="btn" onclick="createContourPlot()">Generate Contour Plot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="contourCanvas" width="700" height="600"></canvas>
+                </div>
+                <div id="contourCode"></div>
+            </div>
+        </div>
+
+        <!-- Violin Plot Tab -->
+        <div id="violin" class="tab-content">
+            <h2 class="section-title">🎻 Violin Plot</h2>
+            
+            <div class="explanation">
+                <strong>🎻 Violin Plots - Distributions with Density!</strong><br>
+                Violin plots combine box plots with kernel density estimation to show the full distribution of data. The width represents the density at different values.
+            </div>
+
+            <div class="card">
+                <h3>🎻 Violin Plot</h3>
+                <div class="input-group">
+                    <label for="violinGroups">Number of Groups:</label>
+                    <input type="number" id="violinGroups" value="4" min="1" max="8">
+                    <button class="btn" onclick="createViolinPlot()">Create Violin Plot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="violinCanvas" width="700" height="450"></canvas>
+                </div>
+                <div id="violinCode"></div>
+            </div>
+        </div>
+
+        <!-- Errorbar Plot Tab -->
+        <div id="errorbar" class="tab-content">
+            <h2 class="section-title">📉 Errorbar Plot</h2>
+            
+            <div class="explanation">
+                <strong>📉 Errorbar Plots - Show Uncertainty!</strong><br>
+                Errorbar plots display data points with error bars representing variability or uncertainty. Essential for scientific data and experimental results.
+            </div>
+
+            <div class="card">
+                <h3>📉 Errorbar Plot</h3>
+                <div class="input-group">
+                    <label for="errorbarPoints">Number of Points:</label>
+                    <input type="range" id="errorbarPoints" min="5" max="30" value="10">
+                    <span id="errorbarPointsValue">10</span>
+                    <button class="btn" onclick="createErrorbarPlot()">Create Errorbar Plot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="errorbarCanvas" width="700" height="400"></canvas>
+                </div>
+                <div id="errorbarCode"></div>
+            </div>
+        </div>
+
+        <!-- Stem Plot Tab -->
+        <div id="stem" class="tab-content">
+            <h2 class="section-title">📏 Stem Plot</h2>
+            
+            <div class="explanation">
+                <strong>📏 Stem Plots - Discrete Data Visualization!</strong><br>
+                Stem plots (also called lollipop charts) display discrete data points with vertical lines from the baseline. Great for showing individual values clearly.
+            </div>
+
+            <div class="card">
+                <h3>📏 Stem Plot</h3>
+                <div class="input-group">
+                    <label for="stemPoints">Number of Stems:</label>
+                    <input type="range" id="stemPoints" min="5" max="40" value="15">
+                    <span id="stemPointsValue">15</span>
+                    <button class="btn" onclick="createStemPlot()">Create Stem Plot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="stemCanvas" width="700" height="400"></canvas>
+                </div>
+                <div id="stemCode"></div>
+            </div>
+        </div>
+
+        <!-- Quiver Plot Tab -->
+        <div id="quiver" class="tab-content">
+            <h2 class="section-title">🧭 Quiver (Vector Field)</h2>
+            
+            <div class="explanation">
+                <strong>🧭 Quiver Plots - Visualize Vector Fields!</strong><br>
+                Quiver plots display 2D vector fields using arrows. Each arrow represents the direction and magnitude of a vector at that point. Used in physics, fluid dynamics, and gradient visualization.
+            </div>
+
+            <div class="card">
+                <h3>🧭 Quiver (Vector Field)</h3>
+                <div class="input-group">
+                    <label for="quiverDensity">Grid Density:</label>
+                    <select id="quiverDensity">
+                        <option value="8">8×8</option>
+                        <option value="12" selected>12×12</option>
+                        <option value="16">16×16</option>
+                    </select>
+                    <button class="btn" onclick="createQuiverPlot()">Create Quiver Plot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="quiverCanvas" width="700" height="500"></canvas>
+                </div>
+                <div id="quiverCode"></div>
+            </div>
+        </div>
+
+        <!-- Hexbin Plot Tab -->
+        <div id="hexbin" class="tab-content">
+            <h2 class="section-title">🔷 Hexbin Plot</h2>
+            
+            <div class="explanation">
+                <strong>🔷 Hexbin Plots - 2D Density Estimation!</strong><br>
+                Hexbin plots bin 2D data into hexagons and color them by count or density. They're perfect for visualizing large datasets where scatter plots would be too cluttered.
+            </div>
+
+            <div class="card">
+                <h3>🔷 Hexbin Plot</h3>
+                <div class="input-group">
+                    <label for="hexbinPoints">Number of Random Points:</label>
+                    <input type="range" id="hexbinPoints" min="100" max="3000" value="800">
+                    <span id="hexbinPointsValue">800</span>
+                    <button class="btn" onclick="createHexbinPlot()">Create Hexbin Plot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="hexbinCanvas" width="900" height="500"></canvas>
+                </div>
+                <div id="hexbinCode"></div>
+            </div>
+        </div>
+
+        <!-- KDE Plot Tab -->
+        <div id="kde" class="tab-content">
+            <h2 class="section-title">📊 Kernel Density Estimation (KDE)</h2>
+            
+            <div class="explanation">
+                <strong>📊 KDE Plot - Smooth Density Estimation!</strong><br>
+                Kernel Density Estimation (KDE) creates a smooth continuous probability density curve from discrete data points. It's perfect for visualizing the underlying distribution of your data.
+            </div>
+
+            <div class="card">
+                <h3>📊 KDE Plot</h3>
+                <div class="input-group">
+                    <label for="kdeDistribution">Distribution Type:</label>
+                    <select id="kdeDistribution">
+                        <option value="normal">Normal Distribution</option>
+                        <option value="bimodal">Bimodal Distribution</option>
+                        <option value="skewed">Skewed Distribution</option>
+                        <option value="uniform">Uniform Distribution</option>
+                    </select>
+                    
+                    <label for="kdeSamples">Number of Samples:</label>
+                    <input type="range" id="kdeSamples" min="50" max="500" value="200">
+                    <span id="kdeSamplesValue">200</span>
+                    
+                    <label for="kdeBandwidth">Bandwidth (smoothing):</label>
+                    <input type="range" id="kdeBandwidth" min="1" max="30" value="10">
+                    <span id="kdeBandwidthValue">1.0</span>
+                    
+                    <label>
+                        <input type="checkbox" id="kdeShowHistogram" checked> Show Histogram
+                    </label>
+                    
+                    <label>
+                        <input type="checkbox" id="kdeShowRug" checked> Show Rug Plot
+                    </label>
+                    
+                    <button class="btn" onclick="createKDEPlot()">Create KDE Plot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="kdeCanvas" width="800" height="500"></canvas>
+                </div>
+                <div id="kdeCode"></div>
+            </div>
+        </div>
+
+        <!-- Pairplot Tab -->
+        <div id="pairplot" class="tab-content">
+            <h2 class="section-title">🔲 Pairplot (Scatter Matrix)</h2>
+            
+            <div class="explanation">
+                <strong>🔲 Pairplot - Explore Multivariate Relationships!</strong><br>
+                A pairplot (scatter matrix) shows pairwise relationships between multiple variables in a dataset. It's essential for exploratory data analysis to identify correlations and patterns.
+            </div>
+
+            <div class="card">
+                <h3>🔲 Scatter Matrix</h3>
+                <div class="input-group">
+                    <label for="pairplotVariables">Number of Variables:</label>
+                    <select id="pairplotVariables">
+                        <option value="3" selected>3 Variables</option>
+                        <option value="4">4 Variables</option>
+                        <option value="5">5 Variables</option>
+                    </select>
+                    
+                    <label for="pairplotSamples">Number of Samples:</label>
+                    <input type="range" id="pairplotSamples" min="30" max="200" value="100">
+                    <span id="pairplotSamplesValue">100</span>
+                    
+                    <label>
+                        <input type="checkbox" id="pairplotShowDiag" checked> Show Diagonal Histograms
+                    </label>
+                    
+                    <button class="btn" onclick="createPairplot()">Create Pairplot</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="pairplotCanvas" width="800" height="800"></canvas>
+                </div>
+                <div id="pairplotCode"></div>
+            </div>
+        </div>
+
+        <!-- Streamplot Tab -->
+        <div id="streamplot" class="tab-content">
+            <h2>🌊 Streamplot - Vector Field Flow</h2>
+            <div class="input-group">
+                <label for="streamPattern">Flow Pattern:</label>
+                <select id="streamPattern" onchange="createStreamplot()">
+                    <option value="circular">Circular</option>
+                    <option value="wave">Wave</option>
+                    <option value="vortex">Vortex</option>
+                    <option value="saddle">Saddle Point</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="streamDensity">Grid Density: <span id="streamDensityValue">20</span></label>
+                <input type="range" id="streamDensity" min="10" max="40" value="20" step="5">
+            </div>
+            <div class="input-group">
+                <input type="checkbox" id="streamArrows" checked onchange="createStreamplot()">
+                <label for="streamArrows">Show Arrows</label>
+            </div>
+            <canvas id="streamplotCanvas" width="800" height="600"></canvas>
+            <div class="code-block">
+                <h3>Python Code:</h3>
+                <pre id="streamplotCode"></pre>
+            </div>
+        </div>
+
+        <!-- Radar Chart Tab -->
+        <div id="radar" class="tab-content">
+            <h2>🕸️ Radar Chart - Multivariate Analysis</h2>
+            <div class="input-group">
+                <label for="radarCategories">Number of Categories: <span id="radarCategoriesValue">6</span></label>
+                <input type="range" id="radarCategories" min="3" max="10" value="6" step="1">
+            </div>
+            <div class="input-group">
+                <label for="radarDatasets">Number of Datasets: <span id="radarDatasetsValue">2</span></label>
+                <input type="range" id="radarDatasets" min="1" max="3" value="2" step="1">
+            </div>
+            <div class="input-group">
+                <input type="checkbox" id="radarFilled" checked onchange="createRadarChart()">
+                <label for="radarFilled">Fill Areas</label>
+            </div>
+            <canvas id="radarCanvas" width="800" height="800"></canvas>
+            <div class="code-block">
+                <h3>Python Code:</h3>
+                <pre id="radarCode"></pre>
+            </div>
+        </div>
+
+        <!-- 3D Surface Plot Tab -->
+        <div id="surface3d" class="tab-content">
+            <h2>🏔️ 3D Surface Plot</h2>
+            <div class="input-group">
+                <label for="surfaceFunction">Surface Function:</label>
+                <select id="surfaceFunction" onchange="createSurface3D()">
+                    <option value="peaks">Peaks (Gaussian bumps)</option>
+                    <option value="saddle">Saddle (Hyperbolic paraboloid)</option>
+                    <option value="wave">Wave (Sine wave)</option>
+                    <option value="ripple">Ripple (Radial wave)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="surfaceResolution">Grid Resolution: <span id="surfaceResolutionValue">30</span></label>
+                <input type="range" id="surfaceResolution" min="15" max="50" value="30" step="5">
+            </div>
+            <div class="input-group">
+                <label for="surfaceRotation">Rotation Angle: <span id="surfaceRotationValue">45°</span></label>
+                <input type="range" id="surfaceRotation" min="0" max="90" value="45" step="5">
+            </div>
+            <canvas id="surface3dCanvas" width="800" height="700"></canvas>
+            <div class="code-block">
+                <h3>Python Code:</h3>
+                <pre id="surface3dCode"></pre>
+            </div>
+        </div>
+
+        <!-- Ridge Plot Tab -->
+        <div id="ridge" class="tab-content">
+            <h2>⛰️ Ridge Plot - Overlapping Density Curves</h2>
+            <div class="input-group">
+                <label for="ridgeNumCurves">Number of Curves: <span id="ridgeNumCurvesValue">6</span></label>
+                <input type="range" id="ridgeNumCurves" min="3" max="10" value="6" step="1">
+            </div>
+            <div class="input-group">
+                <label for="ridgeOverlap">Overlap Amount: <span id="ridgeOverlapValue">0.7</span></label>
+                <input type="range" id="ridgeOverlap" min="0.3" max="1.0" value="0.7" step="0.1">
+            </div>
+            <div class="input-group">
+                <input type="checkbox" id="ridgeFilled" checked onchange="createRidgePlot()">
+                <label for="ridgeFilled">Fill Areas</label>
+            </div>
+            <canvas id="ridgeCanvas" width="800" height="700"></canvas>
+            <div class="code-block">
+                <h3>Python Code:</h3>
+                <pre id="ridgeCode"></pre>
+            </div>
+        </div>
+
+        <!-- ECDF Plot Tab -->
+        <div id="ecdf" class="tab-content">
+            <h2>📈 ECDF - Empirical Cumulative Distribution</h2>
+            <div class="input-group">
+                <label for="ecdfDistribution">Distribution Type:</label>
+                <select id="ecdfDistribution" onchange="createECDFPlot()">
+                    <option value="normal">Normal</option>
+                    <option value="exponential">Exponential</option>
+                    <option value="uniform">Uniform</option>
+                    <option value="bimodal">Bimodal</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="ecdfSamples">Number of Samples: <span id="ecdfSamplesValue">100</span></label>
+                <input type="range" id="ecdfSamples" min="20" max="500" value="100" step="10">
+            </div>
+            <div class="input-group">
+                <input type="checkbox" id="ecdfCompare" onchange="createECDFPlot()">
+                <label for="ecdfCompare">Compare with Theoretical CDF</label>
+            </div>
+            <canvas id="ecdfCanvas" width="800" height="600"></canvas>
+            <div class="code-block">
+                <h3>Python Code:</h3>
+                <pre id="ecdfCode"></pre>
+            </div>
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="quiz" class="tab-content">
+            <h2 class="section-title">🧠 Matplotlib Knowledge Quiz</h2>
+            
+            <div class="explanation">
+                <strong>🎯 Test Your Matplotlib Skills!</strong><br>
+                Answer these questions to check your understanding of Matplotlib. Good luck! 🍀
+            </div>
+
+            <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>Progress:</strong> <span id="quizProgressText">0/12</span>
+                    </div>
+                    <div>
+                        <strong>Score:</strong> <span id="quizScoreText">0</span>
+                    </div>
+                </div>
+                <div style="background: #fff; height: 20px; border-radius: 10px; margin-top: 10px; overflow: hidden;">
+                    <div id="quizProgressBar" style="background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%); height: 100%; width: 0%; transition: width 0.3s;"></div>
+                </div>
+            </div>
+
+            <div id="quizContainer"></div>
+
+            <div class="input-group" style="text-align: center;">
+                <button class="btn" id="startQuizBtn" onclick="startQuiz()">Start Quiz</button>
+                <button class="btn" id="nextQuestionBtn" onclick="nextQuestion()" style="display: none;">Next Question</button>
+                <button class="btn" id="submitAnswerBtn" onclick="submitAnswer()" style="display: none;">Submit Answer</button>
+                <button class="btn" id="showResultsBtn" onclick="showQuizResults()" style="display: none;">Show Final Results</button>
+            </div>
+
+            <div id="quizResults"></div>
+        </div>
+
+    </div>
+
+    <!-- External JavaScript -->
+    <script src="matplotlib_interactive_demo.js"></script>
+
+</body>
+</html>

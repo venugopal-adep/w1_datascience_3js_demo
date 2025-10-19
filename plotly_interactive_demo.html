@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plotly Interactive Explorer - Interactive Demo</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js" charset="utf-8"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E8EAF6 0%, #C5CAE9 100%);
+            color: #1A237E;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 95%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 15px 25px;
+        }
+
+        @media (min-width: 1600px) {
+            .container {
+                max-width: 1800px;
+            }
+        }
+
+        @media (min-width: 1920px) {
+            .container {
+                max-width: 2200px;
+            }
+        }
+
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #5E35B1 0%, #311B92 100%);
+            color: white;
+            padding: 35px 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(94, 53, 177, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.15em;
+            opacity: 0.9;
+        }
+
+        @media (min-width: 1600px) {
+            .header h1 {
+                font-size: 3.2em;
+            }
+            .header p {
+                font-size: 1.3em;
+            }
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .nav-tab {
+            background: white;
+            border: 2px solid #5E35B1;
+            color: #5E35B1;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: #5E35B1;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(94, 53, 177, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 35px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .tab-content {
+                padding: 20px 15px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: #5E35B1;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #B39DDB;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin: 20px 0;
+            padding: 20px;
+            background: #F8F9FA;
+            border-radius: 10px;
+            border-left: 5px solid #5E35B1;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #311B92;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #5E35B1;
+            box-shadow: 0 0 10px rgba(94, 53, 177, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #5E35B1 0%, #311B92 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(94, 53, 177, 0.4);
+        }
+
+        .result-box {
+            background: #E8F5E8;
+            border: 2px solid #4CAF50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .error-box {
+            background: #FFEBEE;
+            border: 2px solid #F44336;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #C62828;
+        }
+
+        .code-block {
+            background: #263238;
+            color: #FFFFFF;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            overflow-x: auto;
+            border-left: 5px solid #5E35B1;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            font-family: inherit;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .explanation {
+            background: #FFF3E0;
+            border-left: 5px solid #FF9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 1600px) {
+            .grid {
+                grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+                gap: 30px;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #5E35B1;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .chart-container {
+            position: relative;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            overflow-x: auto;
+            min-height: 400px;
+        }
+
+        .overview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .overview-table th {
+            background: linear-gradient(135deg, #5E35B1 0%, #311B92 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        .overview-table td {
+            padding: 15px;
+            border-bottom: 1px solid #E0E0E0;
+            background: white;
+        }
+
+        .overview-table tr:nth-child(even) td {
+            background: #F8F9FA;
+        }
+
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .color-picker-group input[type="color"] {
+            width: 60px;
+            height: 40px;
+            border: none;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-tab {
+                width: 100%;
+                max-width: 300px;
+                text-align: center;
+            }
+        }
+
+        @media (min-width: 1600px) {
+            .section-title {
+                font-size: 2.3em;
+            }
+            
+            .card h4 {
+                font-size: 1.3em;
+            }
+            
+            .input-group {
+                padding: 25px;
+            }
+        }
+
+        .feature-badge {
+            background: linear-gradient(135deg, #FF6F00 0%, #E65100 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Plotly Interactive Explorer</h1>
+            <p><strong>Developed by: Venugopal Adep</strong></p>
+            <p>Master Interactive Data Visualization with Plotly</p>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showTab('overview')">🔍 Overview</div>
+            <div class="nav-tab" onclick="showTab('lineplot')">📈 Line Plots</div>
+            <div class="nav-tab" onclick="showTab('scatter')">🔵 Scatter Plots</div>
+            <div class="nav-tab" onclick="showTab('bar')">📊 Bar Charts</div>
+            <div class="nav-tab" onclick="showTab('histogram')">📉 Histograms</div>
+            <div class="nav-tab" onclick="showTab('pie')">🥧 Pie Charts</div>
+            <div class="nav-tab" onclick="showTab('boxplot')">📦 Box Plot</div>
+            <div class="nav-tab" onclick="showTab('heatmap')">🌡️ Heatmap</div>
+            <div class="nav-tab" onclick="showTab('violin')">🎻 Violin</div>
+            <div class="nav-tab" onclick="showTab('3dscatter')">🔮 3D Scatter</div>
+            <div class="nav-tab" onclick="showTab('3dsurface')">🏔️ 3D Surface</div>
+            <div class="nav-tab" onclick="showTab('contour')">🎨 Contour</div>
+            <div class="nav-tab" onclick="showTab('sunburst')">☀️ Sunburst</div>
+            <div class="nav-tab" onclick="showTab('treemap')">🗂️ Treemap</div>
+            <div class="nav-tab" onclick="showTab('sankey')">🌊 Sankey</div>
+            <div class="nav-tab" onclick="showTab('funnel')">🔻 Funnel</div>
+            <div class="nav-tab" onclick="showTab('waterfall')">💧 Waterfall</div>
+            <div class="nav-tab" onclick="showTab('quiz')">🧠 Quiz</div>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <h2 class="section-title">🔍 Plotly Overview</h2>
+            <div class="explanation">
+                <strong>Welcome to the Plotly Interactive Explorer!</strong><br>
+                Plotly is a powerful, modern data visualization library that creates interactive, publication-quality graphs. Unlike static charts, Plotly visualizations are interactive by default - users can zoom, pan, hover for details, and explore data dynamically. This demo will guide you through creating stunning interactive visualizations.
+            </div>
+
+            <table class="overview-table">
+                <thead>
+                    <tr>
+                        <th>Plot Type</th>
+                        <th>Function</th>
+                        <th>Best Used For</th>
+                        <th>Interactive Features</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Line Plot</td>
+                        <td><code>go.Scatter(mode='lines')</code></td>
+                        <td>Trends over time, continuous data</td>
+                        <td>Hover, zoom, pan</td>
+                    </tr>
+                    <tr>
+                        <td>Scatter Plot</td>
+                        <td><code>go.Scatter(mode='markers')</code></td>
+                        <td>Relationships, correlations</td>
+                        <td>Hover tooltips, selection</td>
+                    </tr>
+                    <tr>
+                        <td>Bar Chart</td>
+                        <td><code>go.Bar()</code></td>
+                        <td>Comparing categories</td>
+                        <td>Hover values, click events</td>
+                    </tr>
+                    <tr>
+                        <td>Histogram</td>
+                        <td><code>go.Histogram()</code></td>
+                        <td>Distribution of numerical data</td>
+                        <td>Bin tooltips, zoom</td>
+                    </tr>
+                    <tr>
+                        <td>Pie Chart</td>
+                        <td><code>go.Pie()</code></td>
+                        <td>Proportions and percentages</td>
+                        <td>Slice highlighting, rotation</td>
+                    </tr>
+                    <tr>
+                        <td>Box Plot</td>
+                        <td><code>go.Box()</code></td>
+                        <td>Statistical distributions</td>
+                        <td>Outlier highlighting</td>
+                    </tr>
+                    <tr>
+                        <td>3D Scatter</td>
+                        <td><code>go.Scatter3d()</code></td>
+                        <td>3D relationships</td>
+                        <td>Rotate, zoom, orbit</td>
+                    </tr>
+                    <tr>
+                        <td>Sunburst</td>
+                        <td><code>go.Sunburst()</code></td>
+                        <td>Hierarchical data</td>
+                        <td>Click to drill down</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>✨ Why Plotly?</h3>
+                    <p>Plotly creates interactive, web-based visualizations that work seamlessly in Jupyter notebooks, web apps, and dashboards. Every chart is interactive by default - no extra code needed!</p>
+                </div>
+                <div class="card">
+                    <h3>🚀 Interactivity Built-in</h3>
+                    <p>Zoom, pan, hover tooltips, click events, and 3D rotation come standard. Perfect for exploratory data analysis and interactive dashboards.</p>
+                </div>
+                <div class="card">
+                    <h3>🎨 Beautiful by Default</h3>
+                    <p>Professionally designed themes, responsive layouts, and publication-quality graphics out of the box. Looks great on any device.</p>
+                </div>
+                <div class="card">
+                    <h3>📱 Web-Native</h3>
+                    <p>Built on JavaScript (Plotly.js), integrates perfectly with web apps, Dash dashboards, and modern data science workflows.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin: 20px 0;">
+                <h3>🎯 Quick Start Example</h3>
+                <div class="code-block"><pre>
+import plotly.graph_objects as go
+import numpy as np
+
+# Create data
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+# Create interactive plot
+fig = go.Figure()
+fig.add_trace(go.Scatter(x=x, y=y, mode='lines', name='Sine Wave'))
+fig.update_layout(
+    title='Interactive Sine Wave',
+    xaxis_title='X-axis',
+    yaxis_title='Y-axis',
+    hovermode='x unified'
+)
+fig.show()
+</pre></div>
+                <button class="btn" onclick="showQuickStartDemo()">Run Demo</button>
+                <div class="chart-container" id="quickStartChart" style="display:none;">
+                    <div id="quickStartPlot"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🆚 Plotly vs Matplotlib</h3>
+                <table class="overview-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Plotly</th>
+                            <th>Matplotlib</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Interactivity</td>
+                            <td>✅ Built-in (zoom, pan, hover)</td>
+                            <td>❌ Static by default</td>
+                        </tr>
+                        <tr>
+                            <td>3D Plots</td>
+                            <td>✅ Full rotation and interaction</td>
+                            <td>⚠️ Limited interaction</td>
+                        </tr>
+                        <tr>
+                            <td>Web Integration</td>
+                            <td>✅ Native web support</td>
+                            <td>⚠️ Requires conversion</td>
+                        </tr>
+                        <tr>
+                            <td>Learning Curve</td>
+                            <td>⚠️ Moderate</td>
+                            <td>⚠️ Moderate</td>
+                        </tr>
+                        <tr>
+                            <td>Customization</td>
+                            <td>✅ Extensive</td>
+                            <td>✅ Extensive</td>
+                        </tr>
+                        <tr>
+                            <td>Performance</td>
+                            <td>✅ Great for web</td>
+                            <td>✅ Great for static</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Line Plot Tab -->
+        <div id="lineplot" class="tab-content">
+            <h2 class="section-title">📈 Interactive Line Plots</h2>
+            
+            <div class="explanation">
+                <strong>📈 Line Plots - Interactive Trends!</strong><br>
+                Plotly line plots are perfect for showing trends over time with built-in interactivity. Hover to see exact values, zoom to focus on specific regions, and pan to explore the data.
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>Basic Line Plot</h3>
+                    <div class="input-group">
+                        <label for="lineFunctionType">Select Function:</label>
+                        <select id="lineFunctionType">
+                            <option value="sin">Sine Wave</option>
+                            <option value="cos">Cosine Wave</option>
+                            <option value="linear">Linear</option>
+                            <option value="quadratic">Quadratic</option>
+                            <option value="exponential">Exponential</option>
+                        </select>
+                        
+                        <label for="lineColor">Line Color:</label>
+                        <input type="color" id="lineColor" value="#5E35B1">
+                        
+                        <label for="lineWidth">Line Width:</label>
+                        <input type="range" id="lineWidth" min="1" max="5" value="2">
+                        <span id="lineWidthValue">2</span>
+                        
+                        <label>
+                            <input type="checkbox" id="showMarkers" checked> Show Markers
+                        </label>
+                        
+                        <button class="btn" onclick="createLinePlot()">Create Plot</button>
+                    </div>
+                    <div class="chart-container">
+                        <div id="linePlot"></div>
+                    </div>
+                    <div id="lineCode"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Multiple Lines</h3>
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="showSin" checked> Sine Wave
+                        </label>
+                        <label>
+                            <input type="checkbox" id="showCos" checked> Cosine Wave
+                        </label>
+                        <label>
+                            <input type="checkbox" id="showTan"> Tangent Wave (limited)
+                        </label>
+                        
+                        <label>
+                            <input type="checkbox" id="showLegend" checked> Show Legend
+                        </label>
+                        
+                        <button class="btn" onclick="createMultiLinePlot()">Create Multi-Line Plot</button>
+                    </div>
+                    <div class="chart-container">
+                        <div id="multiLinePlot"></div>
+                    </div>
+                    <div id="multiLineCode"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scatter Plot Tab -->
+        <div id="scatter" class="tab-content">
+            <h2 class="section-title">🔵 Interactive Scatter Plots</h2>
+            
+            <div class="explanation">
+                <strong>🔵 Scatter Plots - Explore Relationships!</strong><br>
+                Plotly scatter plots let you explore relationships between variables interactively. Hover to see data points, select regions to zoom, and customize colors and sizes dynamically.
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>Basic Scatter Plot</h3>
+                    <div class="input-group">
+                        <label for="scatterPattern">Data Pattern:</label>
+                        <select id="scatterPattern">
+                            <option value="positive">Positive Correlation</option>
+                            <option value="negative">Negative Correlation</option>
+                            <option value="random">Random (No Correlation)</option>
+                            <option value="quadratic">Quadratic Relationship</option>
+                            <option value="clusters">Clusters</option>
+                        </select>
+                        
+                        <label for="scatterPoints">Number of Points:</label>
+                        <input type="range" id="scatterPoints" min="20" max="200" value="50">
+                        <span id="scatterPointsValue">50</span>
+                        
+                        <label for="scatterColor">Point Color:</label>
+                        <input type="color" id="scatterColor" value="#5E35B1">
+                        
+                        <label for="scatterSize">Point Size:</label>
+                        <input type="range" id="scatterSize" min="3" max="20" value="8">
+                        <span id="scatterSizeValue">8</span>
+                        
+                        <button class="btn" onclick="createScatterPlot()">Create Scatter Plot</button>
+                    </div>
+                    <div class="chart-container">
+                        <div id="scatterPlot"></div>
+                    </div>
+                    <div id="scatterCode"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Colored Scatter Plot</h3>
+                    <div class="input-group">
+                        <label for="coloredScatterPattern">Coloring:</label>
+                        <select id="coloredScatterPattern">
+                            <option value="gradient">Color Gradient</option>
+                            <option value="categories">Categories</option>
+                            <option value="continuous">Continuous Scale</option>
+                        </select>
+                        
+                        <label>
+                            <input type="checkbox" id="showColorbar" checked> Show Colorbar
+                        </label>
+                        
+                        <button class="btn" onclick="createColoredScatter()">Create Colored Scatter</button>
+                    </div>
+                    <div class="chart-container">
+                        <div id="coloredScatterPlot"></div>
+                    </div>
+                    <div id="coloredScatterCode"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar Chart Tab -->
+        <div id="bar" class="tab-content">
+            <h2 class="section-title">📊 Interactive Bar Charts</h2>
+            
+            <div class="explanation">
+                <strong>📊 Bar Charts - Compare with Ease!</strong><br>
+                Interactive bar charts make comparisons intuitive. Hover for exact values, click to highlight, and explore your categorical data with style.
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h3>Vertical Bar Chart</h3>
+                    <div class="input-group">
+                        <label for="barCategories">Categories (comma-separated):</label>
+                        <input type="text" id="barCategories" placeholder="A,B,C,D,E" value="Product A,Product B,Product C,Product D,Product E">
+                        
+                        <label for="barValues">Values (comma-separated):</label>
+                        <input type="text" id="barValues" placeholder="23,45,56,78,32" value="23,45,56,78,32">
+                        
+                        <label for="barColor">Bar Color:</label>
+                        <input type="color" id="barColor" value="#5E35B1">
+                        
+                        <button class="btn" onclick="createBarChart()">Create Bar Chart</button>
+                    </div>
+                    <div class="chart-container">
+                        <div id="barPlot"></div>
+                    </div>
+                    <div id="barCode"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Grouped Bar Chart</h3>
+                    <div class="input-group">
+                        <label for="groupedCategories">Categories (comma-separated):</label>
+                        <input type="text" id="groupedCategories" value="Q1,Q2,Q3,Q4">
+                        
+                        <label for="groupedValues1">Group 1 Values:</label>
+                        <input type="text" id="groupedValues1" value="20,35,30,35">
+                        
+                        <label for="groupedValues2">Group 2 Values:</label>
+                        <input type="text" id="groupedValues2" value="25,32,34,20">
+                        
+                        <label for="group1Label">Group 1 Label:</label>
+                        <input type="text" id="group1Label" value="2023">
+                        
+                        <label for="group2Label">Group 2 Label:</label>
+                        <input type="text" id="group2Label" value="2024">
+                        
+                        <button class="btn" onclick="createGroupedBarChart()">Create Grouped Bar Chart</button>
+                    </div>
+                    <div class="chart-container">
+                        <div id="groupedBarPlot"></div>
+                    </div>
+                    <div id="groupedBarCode"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Histogram Tab -->
+        <div id="histogram" class="tab-content">
+            <h2 class="section-title">📉 Interactive Histograms</h2>
+            
+            <div class="explanation">
+                <strong>📉 Histograms - Understand Distributions!</strong><br>
+                Interactive histograms let you explore data distributions with ease. Hover to see bin counts, zoom to focus on specific ranges, and customize bins on the fly.
+            </div>
+
+            <div class="card">
+                <h3>Distribution Histogram</h3>
+                <div class="input-group">
+                    <label for="histDistribution">Distribution Type:</label>
+                    <select id="histDistribution">
+                        <option value="normal">Normal Distribution</option>
+                        <option value="uniform">Uniform Distribution</option>
+                        <option value="exponential">Exponential Distribution</option>
+                        <option value="bimodal">Bimodal Distribution</option>
+                    </select>
+                    
+                    <label for="histSamples">Number of Samples:</label>
+                    <input type="range" id="histSamples" min="50" max="1000" value="200">
+                    <span id="histSamplesValue">200</span>
+                    
+                    <label for="histBins">Number of Bins:</label>
+                    <input type="range" id="histBins" min="5" max="50" value="20">
+                    <span id="histBinsValue">20</span>
+                    
+                    <label for="histColor">Histogram Color:</label>
+                    <input type="color" id="histColor" value="#5E35B1">
+                    
+                    <button class="btn" onclick="createHistogram()">Create Histogram</button>
+                </div>
+                <div class="chart-container">
+                    <div id="histPlot"></div>
+                </div>
+                <div id="histCode"></div>
+            </div>
+        </div>
+
+        <!-- Pie Chart Tab -->
+        <div id="pie" class="tab-content">
+            <h2 class="section-title">🥧 Interactive Pie Charts</h2>
+            
+            <div class="explanation">
+                <strong>🥧 Pie Charts - Interactive Proportions!</strong><br>
+                Plotly pie charts are fully interactive - hover for percentages, click to highlight slices, and rotate the chart for better viewing angles.
+            </div>
+
+            <div class="card">
+                <h3>Interactive Pie Chart</h3>
+                <div class="input-group">
+                    <label for="pieLabels">Labels (comma-separated):</label>
+                    <input type="text" id="pieLabels" value="Category A,Category B,Category C,Category D">
+                    
+                    <label for="pieValues">Values (comma-separated):</label>
+                    <input type="text" id="pieValues" value="30,25,20,25">
+                    
+                    <label for="pieHole">Donut Hole Size (0-90%):</label>
+                    <input type="range" id="pieHole" min="0" max="90" value="0">
+                    <span id="pieHoleValue">0%</span>
+                    
+                    <button class="btn" onclick="createPieChart()">Create Pie Chart</button>
+                </div>
+                <div class="chart-container">
+                    <div id="piePlot"></div>
+                </div>
+                <div id="pieCode"></div>
+            </div>
+        </div>
+
+        <!-- Box Plot Tab -->
+        <div id="boxplot" class="tab-content">
+            <h2 class="section-title">📦 Interactive Box Plots</h2>
+            
+            <div class="explanation">
+                <strong>📦 Box Plots - Statistical Insights!</strong><br>
+                Interactive box plots reveal statistical distributions at a glance. Hover to see quartiles, medians, and outliers with detailed tooltips.
+            </div>
+
+            <div class="card">
+                <h3>Box Plot Comparison</h3>
+                <div class="input-group">
+                    <label for="boxPlotGroups">Number of Groups:</label>
+                    <input type="number" id="boxPlotGroups" value="4" min="2" max="6">
+                    
+                    <button class="btn" onclick="createBoxPlot()">Create Box Plot</button>
+                </div>
+                <div class="chart-container">
+                    <div id="boxPlot"></div>
+                </div>
+                <div id="boxPlotCode"></div>
+            </div>
+        </div>
+
+        <!-- Heatmap Tab -->
+        <div id="heatmap" class="tab-content">
+            <h2 class="section-title">🌡️ Interactive Heatmap</h2>
+            
+            <div class="explanation">
+                <strong>🌡️ Heatmaps - Pattern Discovery!</strong><br>
+                Interactive heatmaps use color to reveal patterns in matrix data. Hover to see exact values, zoom to explore specific regions.
+            </div>
+
+            <div class="card">
+                <h3>Correlation Heatmap</h3>
+                <div class="input-group">
+                    <label for="heatmapSize">Grid Size:</label>
+                    <select id="heatmapSize">
+                        <option value="5">5x5</option>
+                        <option value="8" selected>8x8</option>
+                        <option value="10">10x10</option>
+                    </select>
+                    
+                    <label for="heatmapColorscale">Color Scale:</label>
+                    <select id="heatmapColorscale">
+                        <option value="Viridis">Viridis</option>
+                        <option value="Blues">Blues</option>
+                        <option value="Reds">Reds</option>
+                        <option value="RdBu">Red-Blue</option>
+                        <option value="Portland">Portland</option>
+                    </select>
+                    
+                    <button class="btn" onclick="createHeatmap()">Generate Heatmap</button>
+                </div>
+                <div class="chart-container">
+                    <div id="heatmapPlot"></div>
+                </div>
+                <div id="heatmapCode"></div>
+            </div>
+        </div>
+
+        <!-- Violin Plot Tab -->
+        <div id="violin" class="tab-content">
+            <h2 class="section-title">🎻 Interactive Violin Plots</h2>
+            
+            <div class="explanation">
+                <strong>🎻 Violin Plots - Density + Statistics!</strong><br>
+                Violin plots combine box plots with kernel density estimation for rich statistical visualization.
+            </div>
+
+            <div class="card">
+                <h3>Violin Plot</h3>
+                <div class="input-group">
+                    <label for="violinGroups">Number of Groups:</label>
+                    <input type="number" id="violinGroups" value="4" min="1" max="8">
+                    <button class="btn" onclick="createViolinPlot()">Create Violin Plot</button>
+                </div>
+                <div class="chart-container">
+                    <div id="violinPlot"></div>
+                </div>
+                <div id="violinCode"></div>
+            </div>
+        </div>
+
+        <!-- 3D Scatter Tab -->
+        <div id="3dscatter" class="tab-content">
+            <h2 class="section-title">🔮 3D Scatter Plot <span class="feature-badge">INTERACTIVE 3D</span></h2>
+            
+            <div class="explanation">
+                <strong>🔮 3D Scatter - Explore Three Dimensions!</strong><br>
+                Fully interactive 3D scatter plots. Click and drag to rotate, scroll to zoom, and explore your data from any angle!
+            </div>
+
+            <div class="card">
+                <h3>3D Scatter Plot</h3>
+                <div class="input-group">
+                    <label for="scatter3dPoints">Number of Points:</label>
+                    <input type="range" id="scatter3dPoints" min="20" max="200" value="100">
+                    <span id="scatter3dPointsValue">100</span>
+                    
+                    <label for="scatter3dPattern">Pattern:</label>
+                    <select id="scatter3dPattern">
+                        <option value="random">Random</option>
+                        <option value="sphere">Sphere</option>
+                        <option value="helix">Helix</option>
+                        <option value="clusters">Clusters</option>
+                    </select>
+                    
+                    <button class="btn" onclick="create3DScatter()">Create 3D Scatter</button>
+                </div>
+                <div class="chart-container">
+                    <div id="scatter3dPlot"></div>
+                </div>
+                <div id="scatter3dCode"></div>
+            </div>
+        </div>
+
+        <!-- 3D Surface Tab -->
+        <div id="3dsurface" class="tab-content">
+            <h2 class="section-title">🏔️ 3D Surface Plot <span class="feature-badge">INTERACTIVE 3D</span></h2>
+            
+            <div class="explanation">
+                <strong>🏔️ 3D Surface - Beautiful Mathematical Surfaces!</strong><br>
+                Create stunning 3D surfaces that you can rotate and explore from any angle. Perfect for visualizing mathematical functions and terrain data.
+            </div>
+
+            <div class="card">
+                <h3>3D Surface Plot</h3>
+                <div class="input-group">
+                    <label for="surfaceFunction">Surface Function:</label>
+                    <select id="surfaceFunction">
+                        <option value="peaks">Peaks (Gaussian bumps)</option>
+                        <option value="saddle">Saddle Point</option>
+                        <option value="wave">Wave Function</option>
+                        <option value="ripple">Ripple Effect</option>
+                    </select>
+                    
+                    <label for="surfaceColorscale">Color Scale:</label>
+                    <select id="surfaceColorscale">
+                        <option value="Viridis">Viridis</option>
+                        <option value="Jet">Jet</option>
+                        <option value="Portland">Portland</option>
+                        <option value="Electric">Electric</option>
+                    </select>
+                    
+                    <button class="btn" onclick="create3DSurface()">Create 3D Surface</button>
+                </div>
+                <div class="chart-container">
+                    <div id="surface3dPlot"></div>
+                </div>
+                <div id="surface3dCode"></div>
+            </div>
+        </div>
+
+        <!-- Contour Tab -->
+        <div id="contour" class="tab-content">
+            <h2 class="section-title">🎨 Interactive Contour Plot</h2>
+            
+            <div class="explanation">
+                <strong>🎨 Contour Plots - 3D Data in 2D!</strong><br>
+                Interactive contour plots show 3D surfaces using contour lines. Hover to see elevation values at any point.
+            </div>
+
+            <div class="card">
+                <h3>Contour Plot</h3>
+                <div class="input-group">
+                    <label for="contourFunction">Function:</label>
+                    <select id="contourFunction">
+                        <option value="gaussian">Gaussian</option>
+                        <option value="saddle">Saddle Point</option>
+                        <option value="ripple">Ripple Effect</option>
+                    </select>
+                    
+                    <label for="contourLevels">Contour Levels:</label>
+                    <input type="range" id="contourLevels" min="5" max="30" value="15">
+                    <span id="contourLevelsValue">15</span>
+                    
+                    <button class="btn" onclick="createContourPlot()">Generate Contour Plot</button>
+                </div>
+                <div class="chart-container">
+                    <div id="contourPlot"></div>
+                </div>
+                <div id="contourCode"></div>
+            </div>
+        </div>
+
+        <!-- Sunburst Tab -->
+        <div id="sunburst" class="tab-content">
+            <h2 class="section-title">☀️ Sunburst Chart <span class="feature-badge">HIERARCHICAL</span></h2>
+            
+            <div class="explanation">
+                <strong>☀️ Sunburst Charts - Hierarchical Data Visualization!</strong><br>
+                Sunburst charts display hierarchical data in concentric circles. Click on any segment to zoom in and explore nested categories.
+            </div>
+
+            <div class="card">
+                <h3>Sunburst Chart</h3>
+                <div class="input-group">
+                    <button class="btn" onclick="createSunburst()">Create Sunburst Chart</button>
+                </div>
+                <div class="chart-container">
+                    <div id="sunburstPlot"></div>
+                </div>
+                <div id="sunburstCode"></div>
+            </div>
+        </div>
+
+        <!-- Treemap Tab -->
+        <div id="treemap" class="tab-content">
+            <h2 class="section-title">🗂️ Treemap <span class="feature-badge">HIERARCHICAL</span></h2>
+            
+            <div class="explanation">
+                <strong>🗂️ Treemaps - Space-filling Hierarchies!</strong><br>
+                Treemaps show hierarchical data using nested rectangles. The size of each rectangle represents a value, making it easy to compare proportions.
+            </div>
+
+            <div class="card">
+                <h3>Treemap Visualization</h3>
+                <div class="input-group">
+                    <button class="btn" onclick="createTreemap()">Create Treemap</button>
+                </div>
+                <div class="chart-container">
+                    <div id="treemapPlot"></div>
+                </div>
+                <div id="treemapCode"></div>
+            </div>
+        </div>
+
+        <!-- Sankey Tab -->
+        <div id="sankey" class="tab-content">
+            <h2 class="section-title">🌊 Sankey Diagram <span class="feature-badge">FLOW</span></h2>
+            
+            <div class="explanation">
+                <strong>🌊 Sankey Diagrams - Visualize Flow!</strong><br>
+                Sankey diagrams show flows between nodes. The width of each flow represents its magnitude. Perfect for energy, money, or data flows.
+            </div>
+
+            <div class="card">
+                <h3>Sankey Diagram</h3>
+                <div class="input-group">
+                    <button class="btn" onclick="createSankey()">Create Sankey Diagram</button>
+                </div>
+                <div class="chart-container">
+                    <div id="sankeyPlot"></div>
+                </div>
+                <div id="sankeyCode"></div>
+            </div>
+        </div>
+
+        <!-- Funnel Tab -->
+        <div id="funnel" class="tab-content">
+            <h2 class="section-title">🔻 Funnel Chart</h2>
+            
+            <div class="explanation">
+                <strong>🔻 Funnel Charts - Track Conversion!</strong><br>
+                Funnel charts visualize stages in a process, showing how values decrease through each stage. Common in sales and marketing analytics.
+            </div>
+
+            <div class="card">
+                <h3>Funnel Chart</h3>
+                <div class="input-group">
+                    <button class="btn" onclick="createFunnel()">Create Funnel Chart</button>
+                </div>
+                <div class="chart-container">
+                    <div id="funnelPlot"></div>
+                </div>
+                <div id="funnelCode"></div>
+            </div>
+        </div>
+
+        <!-- Waterfall Tab -->
+        <div id="waterfall" class="tab-content">
+            <h2 class="section-title">💧 Waterfall Chart</h2>
+            
+            <div class="explanation">
+                <strong>💧 Waterfall Charts - Track Cumulative Changes!</strong><br>
+                Waterfall charts show how an initial value is affected by positive and negative changes. Perfect for financial analysis.
+            </div>
+
+            <div class="card">
+                <h3>Waterfall Chart</h3>
+                <div class="input-group">
+                    <button class="btn" onclick="createWaterfall()">Create Waterfall Chart</button>
+                </div>
+                <div class="chart-container">
+                    <div id="waterfallPlot"></div>
+                </div>
+                <div id="waterfallCode"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="quiz" class="tab-content">
+            <h2 class="section-title">🧠 Plotly Knowledge Quiz</h2>
+            
+            <div class="explanation">
+                <strong>🎯 Test Your Plotly Skills!</strong><br>
+                Answer these questions to check your understanding of Plotly. Good luck! 🍀
+            </div>
+
+            <div style="background: #e8eaf6; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>Progress:</strong> <span id="quizProgressText">0/10</span>
+                    </div>
+                    <div>
+                        <strong>Score:</strong> <span id="quizScoreText">0</span>
+                    </div>
+                </div>
+                <div style="background: #fff; height: 20px; border-radius: 10px; margin-top: 10px; overflow: hidden;">
+                    <div id="quizProgressBar" style="background: linear-gradient(135deg, #5E35B1 0%, #311B92 100%); height: 100%; width: 0%; transition: width 0.3s;"></div>
+                </div>
+            </div>
+
+            <div id="quizContainer"></div>
+
+            <div class="input-group" style="text-align: center;">
+                <button class="btn" id="startQuizBtn" onclick="startQuiz()">Start Quiz</button>
+                <button class="btn" id="nextQuestionBtn" onclick="nextQuestion()" style="display: none;">Next Question</button>
+                <button class="btn" id="submitAnswerBtn" onclick="submitAnswer()" style="display: none;">Submit Answer</button>
+                <button class="btn" id="showResultsBtn" onclick="showQuizResults()" style="display: none;">Show Final Results</button>
+            </div>
+
+            <div id="quizResults"></div>
+        </div>
+
+    </div>
+
+    <!-- External JavaScript -->
+    <script src="plotly_interactive_demo.js"></script>
+
+</body>
+</html>
